@@ -10,7 +10,7 @@ dealer_interact_dropbox:
         - if <context.location.simple> != <server.flag[dealer_loc]>:
             - stop
         - determine cancelled passively
-        - run dealer_interact_dropbox_task def.player:<player> def.location:<context.location.simple>
+        - run dealer_interact_dropbox_task def.player:<player>
         after server start:
         - if <server.flag[dealer_loc].if_null[null]> != null:
             - flag server dealer_order_cooldown:!
@@ -18,7 +18,7 @@ dealer_interact_dropbox:
 dealer_interact_dropbox_task:
     debug: false
     type: task
-    definitions: player|location
+    definitions: player
     script:
     - if <[player].has_flag[textbox_state]>:
         - stop
