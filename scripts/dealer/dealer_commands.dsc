@@ -113,18 +113,24 @@ dealer_command_withdraw:
     - if <context.source_type> != player:
         - narrate "This command can only be used by players."
         - stop
+    - waituntil <server.has_flag[dealer_lock_withdraw].not>
+    - flag server dealer_lock_withdraw expire:10s
     - define amount <context.args.get[1].if_null[0]>
     - if !<[amount].is_integer>:
         - narrate "<&2>[Bank]<&f> That's not a valid amount."
+        - flag server dealer_lock_withdraw:!
         - stop
     - if <[amount]> <= 0:
         - narrate "<&2>[Bank]<&f> You cannot withdraw a negative amount"
+        - flag server dealer_lock_withdraw:!
         - stop
     - define current_balance <server.flag[dealer_supplier_account].if_null[0]>
     - if <[amount].is_more_than[<[current_balance]>]>:
         - narrate "<&2>[Bank]<&f> Not enough funds in the supplier account. <&7>(max is <[current_balance].as_money>)"
+        - flag server dealer_lock_withdraw:!
         - stop
     - money give players:<player> quantity:<[amount]>
     - flag server dealer_supplier_account:-:<[amount]>
+    - flag server dealer_lock_withdraw:!
     - adjust server save
     - narrate "<&2>[Bank]<&f> Withdrew <[amount]> from the supplier account. Current balance is <server.flag[dealer_supplier_account].if_null[0].as_money>."
