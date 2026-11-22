@@ -86,7 +86,7 @@ menu_click_handler:
         # valid menu, stop all events
         - determine cancelled passively
         # basic anti duping measure
-        - if <context.click_type> != left:
+        - if <context.click> != LEFT:
             - stop
         # ignore out of bounds clicks
         - if <context.raw_slot> > <context.inventory.size>:
