@@ -26,6 +26,10 @@ apartments_world:
             - if <[level]> == moderator:
                 - if !<[apartment].owners.contains[<player>]>:
                     # dirty hack
+                    - if !<player.name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
+                        - stop
+                    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+                        - stop
                     - execute as_server "rg addowner -w <[apartment].world.name> <[apartment].id> <player.name>"
         ##
         ## complex creative safety cases
@@ -92,6 +96,10 @@ apartments_world:
         - if <[access]> == moderator:
             - if !<[apartment].owners.contains[<player>]>:
                 # dirty hack
+                - if !<player.name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
+                    - stop
+                - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+                    - stop
                 - execute as_server "rg addowner -w <[apartment].world.name> <[apartment].id> <player.name>"
         - define half <context.location.material.half.if_null[null]>
         - if <[half]> != null && !<context.location.material.advanced_matches[*trapdoor|*stairs]>:

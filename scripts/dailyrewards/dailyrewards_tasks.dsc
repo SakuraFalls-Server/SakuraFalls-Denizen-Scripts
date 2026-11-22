@@ -42,6 +42,7 @@ dailyrewards_collect_reward:
     type: task
     definitions: player|day
     script:
+    - ratelimit <[player]> 5s
     - define config <script[dailyrewards_config].data_key[rewards]>
     - money give players:<[player]> quantity:<[config].get[<[day]>]>
     - if <[day]> < 7:

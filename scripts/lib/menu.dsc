@@ -85,6 +85,9 @@ menu_click_handler:
             - stop
         # valid menu, stop all events
         - determine cancelled passively
+        # basic anti duping measure
+        - if <context.click_type> != left:
+            - stop
         # ignore out of bounds clicks
         - if <context.raw_slot> > <context.inventory.size>:
             - stop
@@ -98,3 +101,10 @@ menu_click_handler:
             - else:
                 # run scripts with definitions
                 - run <[script]> defmap:<[definitions]>
+        on player drags item in inventory bukkit_priority:lowest:
+        - if <context.inventory.inventory_type> != CHEST:
+            - stop
+        - if !<proc[menu_is].context[<context.inventory>]>:
+            - stop
+        # basic anti duping measure
+        - determine cancelled passively
