@@ -1,4 +1,5 @@
 roll_execute:
+    debug: false
     type: task
     definitions: player|amount|distance
     script:
