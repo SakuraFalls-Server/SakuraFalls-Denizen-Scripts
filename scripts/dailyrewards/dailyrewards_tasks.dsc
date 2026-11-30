@@ -42,9 +42,19 @@ dailyrewards_collect_reward:
     type: task
     definitions: player|day
     script:
+    - if <[player].if_null[null]> == null:
+        - stop
     - ratelimit <[player]> 5s
+    - define expected <proc[dailyrewards_day].context[<[player]>]>
+    - if <[day]> != <[expected]>:
+        - narrate targets:<[player]> "<&c>That reward is no longer available."
+        - run dailyrewards_menu def.player:<[player]>
+        - stop
     - define config <script[dailyrewards_config].data_key[rewards]>
-    - money give players:<[player]> quantity:<[config].get[<[day]>]>
+    - define reward <[config].get[<[day]>].if_null[null]>
+    - if <[reward]> == null:
+        - stop
+    - money give players:<[player]> quantity:<[reward]>
     - if <[day]> < 7:
         - flag <[player]> dailyrewards_last_reward_day:<[day]>
         - flag <[player]> dailyrewards_last_reward_time:<util.time_now>

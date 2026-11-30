@@ -50,34 +50,34 @@ Stays **High, not Very High**: per owner note (§6.1) menu access is creative-on
 
 | Module | Purpose (1 line) | Highest finding |
 |---|---|---|
-| timebar | server clock + `/addtime` | **Critical — FIXED** — gate closed (`permission:`), hardening left |
-| furniture | creative furniture catalogue + custom-block placement | **High** — infinite place (above; Very High iff survival retains items) |
+| timebar | server clock + `/addtime` | **Critical — FIXED** — gate closed (`permission:`); null-arg/`duration` guards added 2026-11-30, no source/clamp per owner (CBs disabled, low risk) |
+| furniture | creative furniture catalogue + custom-block placement | **High — FIXED 2026-11-30** — place/break/noteblock all CREATIVE-gated (strict, no op bypass); survival retention can no longer place or break custom blocks |
 | dealer | weed-order → dropbox pickup + shared vault `/withdraw` | **Critical — FIXED 2026-11-22** — fastest-clicker-wins by design; claim + withdraw races locked |
 | templatetools | WE-style set/schematic/fastcommand | **Low — FIXED 2026-11-23** — perms fixed, creative-gate + 50k cap; push/execute OP-only by design |
-| dailyrewards | 7-day streak menu + `money give` | **Medium — FIXED 2026-11-23** — 5s ratelimit; no full re-validation per owner (dev-only menu trust) |
-| lib/menu | shared menu click dispatcher | **Medium — FIXED 2026-11-23** — left-click-only + drag-cancel; server-authoritative flags, dev-only scripts |
-| apartments | housing, edit-mode creative stash | **Medium / Low — PARTIAL 2026-11-23** — injection fixed via `regex_matches`; clone-guard still open (noted, no fix) |
+| dailyrewards | 7-day streak menu + `money give` | **Medium — FIXED 2026-11-30** — 5s ratelimit + `collect_reward` re-validates `day == proc[dailyrewards_day]`; stale menu re-opens; NO clicker==baked check (dropped per owner — task acts on baked `<[player]>` only) |
+| lib/menu | shared menu click dispatcher | **Low — ACCEPTED 2026-11-30** — left-click-only + drag-cancel; no clicker-identity check anywhere — consumers act on baked `<[player]>`, never reference linked `<player>`; accepted per owner |
+| apartments | housing, edit-mode creative stash | **Info — ACCEPTED 2026-11-30** — injection fixed via `regex_matches`; clone/hotbar laundering risk 0 per owner (`end_edit` wipes creative, drops/pickups cancelled, join forces `end_edit`) |
 | liteprofilesutils | profile/group/op sync, LP interceptor | **By-Design/Info** — op→alts + group re-sync intentional; demote quirk noted |
-| itemregistry | licensed-item anti-dupe tracker | **High** — `resync` mints copies; `menu duplicate/give` mints; transfer race (Very High candidate, needs live confirm) |
-| invsee | staff `/invsee` viewer | **High** — viewer is actually take-to-steal; reused by patdown (stays High: needs staff perm) |
-| patdown | consent search (delegates to invsee) | **Medium** — inherits steal UI; consent not time/distance bound |
-| payto | look-at-player pay confirm | **High** — negative-amount not rejected; check-then-confirm TOCTOU (Very High iff Essentials honors negatives — confirm live) |
-| vehicles | armor-stand cars | **High** — pickup overwrites slot 18 on full/offline; `vehicle_id` unvalidated |
-| lib/gui_restore | inventory stash/restore | **High** — restore wipes mid-GUI grants; crash/kick/death loss risk |
-| autoshop | static shops | **Medium** — `buy` trusts baked `player`, no clicker binding; give-before-take (High iff clicker spoof confirmed) |
+| itemregistry | licensed-item anti-dupe tracker | **High — HARDENED 2026-11-30** — give-then-track + resync double-check/offline-skip; GIVE stays raw per owner (OP-only); transfer close/logout loss window accepted |
+| invsee | staff `/invsee` viewer | **High — HARDENED 2026-11-30** — null/offline/slot-mismatch/`can_fit` guards + 10t ratelimit; steal intentional per owner, still staff-perm-gated |
+| patdown | consent search (delegates to invsee) | **Medium — HARDENED 2026-11-30** — `until:60s` + target-online/world/distance(6m) re-check at accept; `pd` alias removed; still inherits intentional steal UI |
+| payto | look-at-player pay confirm | **High — HARDENED 2026-11-30** — `<=0` rejected, 50M cap, online/balance re-check at confirm; Essentials as backstop, no distance re-check per owner |
+| vehicles | armor-stand cars | **High — FIXED 2026-11-30** — `vehicle_id` null-guarded; slot-18 overwrite gone (`pending` stash + join restore, legacy-flag migration); online-full keeps vehicle |
+| lib/gui_restore | inventory stash/restore | **High — HARDENED 2026-11-30** — dies/respawn restore added; wipe-on-close by design, all `give` paths must still avoid open-GUI windows |
+| autoshop | static shops | **Low — ACCEPTED 2026-11-30** — clicker==baked NOT present (reverted per owner — `autoshop_buy` acts on baked `<[player]>` only); give-before-take TOCTOU dropped per owner (near-0, Essentials handles) |
 | buildworld | build-world gate | **Low** — correct perms, op bypass by design; teleport task caller-gated |
-| misc/mod_bypass | container bypass | **Medium** — correct perm but opens any container in 10 m |
-| misc/areashop patch | sign rent/buy shim | **Medium** — `execute as_player "as rent/buy <region>"`, trace region source |
-| storyboard/intro | onboarding, `rpname/setdesc`, LP group add | **Medium** — `execute` with player input (fixed strings, relies on downstream validation); no replay guard |
+| misc/mod_bypass | container bypass | **Low — By-Design 2026-11-30** — intentional staff tool, correct perm |
+| misc/areashop patch | sign rent/buy shim | **Low — HARDENED 2026-11-30** — `region` `regex_matches[^[a-zA-Z0-9_+-]{1,32}$]` top + inside clickable; path-traversal closed, not a real exploit per owner |
+| storyboard/intro | onboarding, `rpname/setdesc`, LP group add | **Info — ACCEPTED 2026-11-30** — downstream validates; laptop physically unreachable, replay harmless per owner |
 | automoney | passive ¥500/30 m | **Low** — no AFK/cap check (inflation) |
 | rankup | playtime/grade + demote sync | **Low/Info** — demote-only, no direct vuln; 2026-11-22 mistake-fix (adult gate + demote sync) staged |
-| itemdb | item-database spawner | **Medium** — intentional mint, thin gating (command perm only) |
-| wardrobe | skin-book manager | **Medium** — raw title match (`contains[鄇]`), trusts forged `wardrobe` flag → arbitrary `skin_blob` |
+| itemdb | item-database spawner | **Low — By-Design 2026-11-30** — OP-only perm, intentional mint; no-dupes-by-display correct; no clicker==baked check (tasks act on baked `<[player]>` only, per owner) |
+| wardrobe | skin-book manager | **Low — FIXED 2026-11-30** — exact `strip_color == 邑邑邑邑鄇` title, `has_flag[wardrobe]` gate, vehicle checks on save/apply/delete/clear; no blob-shape check and no clicker==baked check per owner |
 | guns | taser on flagged sword | **Low** — no perm, item-gated; confirm mint path |
 | grab/carry | RP grab/carry requests | **Low** — no items; carry consent pattern is good |
 | chat/phones/radio/friends/attributes/height/settings/animations/stroll/rolls/sports/announcers/staffmessage/suspension/character/tabcomplete/chestprotectinterop | RP chat, phones, radios, attrs | **Low-Medium** — perms correct except notes below; mainly spam/privacy/ratelimit issues |
 
-Promotions summary: templatetools, dailyrewards, lib/menu, apartments, liteprofilesutils → Very High. Re-tiered 2026-11-23 after owner review + `e466d59`: all five downgraded (see §8). Everything else keeps its old tier; reasons in §2.
+Promotions summary: templatetools, dailyrewards, lib/menu, apartments, liteprofilesutils → Very High. Re-tiered 2026-11-23 after owner review + `e466d59`: all five downgraded (see §8). 2026-11-30: no open Very Highs; all Highs fixed/hardened/accepted per owner (see §9). Table above reflects final status.
 
 ---
 
@@ -196,4 +196,15 @@ Promotions summary: templatetools, dailyrewards, lib/menu, apartments, liteprofi
 - **Vehicles** (`vehicles_tasks.dsc`, `vehicles_world.dsc`, owner version kept + legacy migration): `vehicle_id` null-guard in `vehicle_create` + invalid-item narrate on spawn; pickup else-branch no longer overwrites slot 18 (old code used `<player.inventory>` instead of `<owner.inventory>` and clobbered the slot) — online-full narrates and keeps the vehicle, offline-full stashes `vehicles_pending` + destroys, restored on join with `can_fit` check. Join handler also migrates any legacy `vehicles_i_need_help` flag → `vehicles_pending` one-time (flag cleared after move; accepted risk: overwrites a concurrent `pending` value, but owner notes nobody carries the legacy flag). Recheck fix: migration used `has_flag` (boolean) instead of `flag` (value) — corrected, plus legacy-flag clear so it can't re-overwrite every join. `adjust server save` kept on stash/restore paths.
 - **gui_restore** (`lib/gui_restore.dsc`): added `on player dies` + `on player respawns` → `gui_restore_load` so death drops pre-GUI inventory instead of wiped/empty state (dupe/loss). Wipe-on-close semantics otherwise unchanged — any `give` during an open `邑邑邑` GUI is still deleted by design; keep auditing all `give` paths (invsee, vehicle pickup, resync, admin gifts) against this.
 
-Left open (needs live test / owner call, not changed): dailyrewards no-revalidation (accepted), apartments clone-guard (noted, no fix), liteprofilesutils op-propagation (by-design), itemregistry take→yield→give close/logout loss window, `gui_restore_later` join-wipe (wardrobe clearitems only, harmless).
+Left open (needs live test / owner call, not changed): liteprofilesutils op-propagation (by-design), itemregistry take→yield→give close/logout loss window, `gui_restore_later` join-wipe (wardrobe clearitems only, harmless).
+
+---
+
+## 10. Patch log (2026-11-30 follow-up — Medium items, owner review decisions)
+
+- **Patdown** (`patdown_commands.dsc`): removed `pd` alias; both clickables now `usages:1 until:60s`; accept re-checks `target.is_online`, same world, `distance <= 6` before `invsee_open`. No searcher-online re-check (owner edit stands).
+- **Areashop patch** (`areashop_right_click_sign_patch.dsc`): `region.regex_matches[^[a-zA-Z0-9_+-]{1,32}$]` at task top + inside `purchase` clickable (closes `../` path traversal into `../AreaShop/regions/<region>.yml`).
+- **Wardrobe** (`wardrobe_world.dsc`, `wardrobe_tasks.dsc`): title `contains[鄇]` → `strip_color == 邑邑邑邑鄇` + air/null guard; `has_flag[wardrobe]` gate; no blob-shape check per owner (malformed blobs fail client-side Mojang deserialize anyway, cosmetic only); vehicle checks on save/apply/delete/clear.
+- **Dailyrewards** (`dailyrewards_tasks.dsc`): `collect_reward` null-guards, `ratelimit 5s`, recomputes `proc[dailyrewards_day]` and stops + re-opens menu on stale `day`; null-reward guard. NO clicker==baked check — dropped per owner, task trusts baked `<[player]>`.
+- **Menu consumers** (`autoshop_tasks.dsc`, `itemdb_tasks.dsc`): clicker==baked guards REVERTED per owner — `autoshop_buy`, `itemdb_give`, `itemdb_menu` act purely on baked `<[player]>` and never reference linked `<player>` (clicker). Busted by decision, not by accident; dispatcher stays generic.
+- **Dropped to 0/Info per owner, no code change**: autoshop give-before-take TOCTOU, mod_bypass (by-design staff tool), intro `execute` chain (downstream validates, laptop unreachable, replay harmless), itemdb mint (OP-only, no-dupes-by-display by design), apartments clone/hotbar laundering (risk 0 — `end_edit` wipes creative, drops/pickups cancelled).
