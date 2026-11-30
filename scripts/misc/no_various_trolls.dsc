@@ -40,6 +40,8 @@ no_spawn_eggs:
         - determine cancelled
         on snow_golem spawns:
         - determine cancelled
+        on copper_golem spawns:
+        - determine cancelled
         on end_crystal spawns:
         - determine cancelled
         on entity explodes:
