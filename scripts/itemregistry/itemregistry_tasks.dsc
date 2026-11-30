@@ -39,8 +39,8 @@ itemregistry_generate_item:
     - define uuid <util.random_uuid>
     - define item <item[<[item]>[custom_model_data=<[cmd]>]]>
     - flag <[item]> itemregistry:<[uuid]>
-    - ~run itemregistry_update_tracker def.item:<[item]> def.new_inventory:<[initial_holder].inventory>
     - give <[item]> player:<[initial_holder]>
+    - ~run itemregistry_update_tracker def.item:<[item]> def.new_inventory:<[initial_holder].inventory>
     - determine <[item]>
 
 itemregistry_matches_known_data:
@@ -144,8 +144,16 @@ itemregistry_resync:
                 - wait 1t
                 - define inventory <[inventory].location.inventory>
         - if !<[inventory].contains_item[<[item]>]>:
-            - if <[inventory].can_fit[<[item]>]>:
-                - if <[inventory].find_empty_slots.size> > 0:
+            - wait 1t
+            - if !<[inventory].contains_item[<[item]>]>:
+                - if <[inventory].inventory_type> == PLAYER:
+                    - define player_maybe <player[<[inventory].escaped.substring[28,63].if_null[null]>].if_null[null]>
+                    - if <[player_maybe].if_null[null]> == null || !<[player_maybe].is_online>:
+                        - define message "<&6>[<&2>Item Registry<&6>] <&e>Skipping resync for offline/missing holder <[inventory]> (uuid <[uuid]>). Manual restore required."
+                        - announce to_ops <[message]>
+                        - debug log <[message]>
+                        - foreach next
+                - if <[inventory].can_fit[<[item]>]>:
                     - give <[item]> to:<[inventory]>
                     - define message "<&6>[<&2>Item Registry<&6>] <&e>Resynced item <[item]> for <[inventory]>."
                     - announce to_ops <[message]>
