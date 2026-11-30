@@ -51,7 +51,7 @@ no_spawn_eggs:
         on player places block:
         - if <player.is_op>:
             - stop
-        - if <context.material.advanced_matches[bedrock|spawner|trial_spawner|decorated_pot|cake|ender_chest|sculk_shrieker|dragon_egg|sculk_sensor|pointed_dripstone|dried_ghast|test_block|command_block|chain_command_block|repeating_command_block|jigsaw|structure_block|vault]>:
+        - if <context.material.advanced_matches[bedrock|spawner|trial_spawner|decorated_pot|cake|ender_chest|sculk_shrieker|dragon_egg|sculk_sensor|pointed_dripstone|dried_ghast|test_block|command_block|chain_command_block|repeating_command_block|jigsaw|structure_block|vault|respawn_anchor]>:
             - determine cancelled
         on player opens inventory:
         - if <player.is_op>:
