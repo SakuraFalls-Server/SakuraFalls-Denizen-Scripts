@@ -1,0 +1,85 @@
+winter_snowfall:
+    debug: false
+    type: world
+    events:
+        on block forms:
+        - if !<context.material.advanced_matches[snow|ice]>:
+            - stop
+        - if <proc[apartments_at].context[<context.location>]> != null:
+            - determine cancelled
+        - if <context.location.regions.filter_tag[<[filter_value].id.starts_with[no_snow]>].get[1].if_null[null]> != null:
+            - determine cancelled
+
+winter_snowball:
+    debug: false
+    type: world
+    events:
+        on player right clicks snow|snow_block:
+        - ratelimit <player> 1t
+        - if !<player.item_in_hand.material.name.equals[air].if_null[false]>:
+            - stop
+        - if <proc[apartments_at].context[<context.location>]> != null:
+            - stop
+        - narrate "<&8>[<&c><&l>!<&8>] <&7>You made a snowball using the snow on the ground!"
+        - give slot:hand snowball
+        - inventory flag slot:hand snowball_grab:true
+        on player scrolls their hotbar:
+        - if !<player.inventory.slot[<context.previous_slot>].has_flag[snowball_grab]>:
+            - stop
+        - take flagged:snowball_grab
+        - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
+        on player swaps items:
+        - if <context.offhand.has_flag[snowball_grab]> && <context.offhand.has_flag[snowball_grab]>:
+            - take flagged:snowball_grab
+            - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
+        - if <context.main.has_flag[snowball_grab]> && <context.offhand.has_flag[snowball_grab]>:
+            - take flagged:snowball_grab
+            - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
+        on player clicks in inventory:
+        - if <context.click> == NUMBER_KEY:
+            - if <player.item_in_hand.has_flag[snowball_grab]>:
+                - determine cancelled passively
+                - take slot:hand
+                - inventory update
+                - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
+        - if <context.click> == OFF_HAND:
+            - narrate hi
+        - else if <context.item.has_flag[snowball_grab]> || <context.cursor_item.has_flag[snowball_grab]>:
+            - determine cancelled passively
+            - take slot:<context.slot>
+            - inventory update
+            - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
+        on snowball launched:
+        - if !<context.shooter.item_in_hand.has_flag[snowball_grab].if_null[false]>:
+            - stop
+        - define snowball <context.projectile>
+        - flag <[snowball]> snowball_grab:true
+        on snowball hits:
+        - define snowball <context.projectile>
+        - if !<[snowball].has_flag[snowball_grab]>:
+            - stop
+        - if <context.hit_entity.is_npc.if_null[false]>:
+            - run winter_easter_egg_npcs def.player:<context.shooter> def.name:<context.hit_entity.name.if_null[false]>
+            - stop
+        - if !<context.hit_entity.is_player.if_null[false]>:
+            - stop
+        - define target <context.hit_entity>
+        - define shooter <context.shooter>
+        - narrate targets:<[target]> "<&8>[<&c><&l>!<&8>] <&7><[shooter].name> hit you using a snowball!"
+        - narrate targets:<[shooter]> "<&8>[<&c><&l>!<&8>] <&7>You hit <[target].name> with a snowball!"
+        on player drops snowball:
+        - if !<context.item.has_flag[snowball_grab]>:
+            - stop
+        - remove <context.entity>
+        - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
+
+winter_easter_egg_npcs:
+    debug: false
+    type: task
+    definitions: player|name
+    script:
+    - if <[player].has_flag[storyboard_atomic]> || <[player].has_flag[textbox_state]>:
+        - stop
+    - if <[name].ends_with[_marie]>:
+        - define random_line <list[Quit it!|Stop!|C<&sq>mon!|Knock it off!|Cut it out!|Whoa!|Hold up!|Enough!|Seriously?!|Not cool!|Chill!|Ouch!|What the heck?|Come on now!].random>
+        - ~run textbox_write def.player:<[player]> def.queue:<queue> "def.line3s:* Hey! <[random_line]>" def.avatar_unicode:<script[storyboard_avatar_dump].data_key[marie].get[oof]>
