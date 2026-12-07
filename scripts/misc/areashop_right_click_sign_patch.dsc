@@ -6,6 +6,8 @@ areashop_right_click_sign_patch:
     - define player <server.match_player[<[player_name]>].if_null[null]>
     - if <[player]> == null:
         - stop
+    - if !<[region].regex_matches[^[a-zA-Z0-9_+-]{1,32}$]>:
+        - stop
     - define yaml_id areashop_temp_<util.random.int[100000].to[999999]>
     - ~yaml load:../AreaShop/regions/<[region]>.yml id:<[yaml_id]>
     - define buyer <yaml[<[yaml_id]>].read[buy.buyer].if_null[null]>
@@ -17,6 +19,8 @@ areashop_right_click_sign_patch:
     - if <[buyer]> == null && <[renter]> == null:
         - narrate targets:<[player]> "<&7>Currently <&a>available<&7>."
         - clickable save:purchase:
+            - if !<[region].regex_matches[^[a-zA-Z0-9_+-]{1,32}$]>:
+                - stop
             - if <[is_rent]>:
                 - execute as_player "as rent <[region]>"
             - else:

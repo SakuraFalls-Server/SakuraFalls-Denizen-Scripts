@@ -56,6 +56,10 @@ apartments_add_member:
     type: task
     definitions: apartment|member
     script:
+    - if !<[member].name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
+        - stop
+    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+        - stop
     - define owner <proc[apartments_owner].context[<[apartment]>]>
     - if <[owner]> == null:
         - stop
@@ -73,6 +77,10 @@ apartments_add_moderator:
     type: task
     definitions: apartment|moderator
     script:
+    - if !<[moderator].name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
+        - stop
+    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+        - stop
     - define owner <proc[apartments_owner].context[<[apartment]>]>
     - if <[owner]> == null:
         - stop
@@ -91,6 +99,10 @@ apartments_remove_access:
     type: task
     definitions: apartment|member
     script:
+    - if !<[member].name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
+        - stop
+    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+        - stop
     - define owner <proc[apartments_owner].context[<[apartment]>]>
     - if <[owner]> == null:
         - stop

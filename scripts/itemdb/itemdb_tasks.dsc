@@ -34,6 +34,8 @@ itemdb_menu:
     type: task
     definitions: player|page|filter
     script:
+    - if <[player].if_null[null]> == null:
+        - stop
     - define page <[page].if_null[0]>
     - define contents <map[]>
     - if <[filter]> != null:
@@ -79,6 +81,8 @@ itemdb_give:
     type: task
     definitions: player|item
     script:
+    - if <[player].if_null[null]> == null:
+        - stop
     - if !<[player].inventory.can_fit[<[item]>]>:
         - narrate "<&c>You don't have enough space in your inventory."
         - stop
