@@ -39,13 +39,17 @@ winter_snowball:
     type: world
     events:
         on player right clicks snow|snow_block:
-        - ratelimit <player> 1t
+        - ratelimit <player> 10t
         - if !<player.item_in_hand.material.name.equals[air].if_null[false]>:
             - stop
         - if <proc[apartments_at].context[<context.location>]> != null:
             - stop
         - if <context.location.regions.filter_tag[<[filter_value].id.starts_with[no_snow]>].get[1].if_null[null]> != null:
             - stop
+        - repeat 8:
+            - define above <context.location.above[<[value].add[1]>]>
+            - if <[above].material.name> != air:
+                - stop
         - narrate "<&8>[<&c><&l>!<&8>] <&7>You made a snowball using the snow on the ground!"
         - if <context.location.material.level> == 1:
             - modifyblock <context.location> air
