@@ -1,3 +1,16 @@
+winter_valid_snow_location:
+    debug: false
+    type: procedure
+    definitions: location
+    script:
+    - if <script[vehicles_config].data_key[whitelisted_blocks].contains[<[location].below.material.name>]>:
+        - determine false
+    - if <proc[apartments_at].context[<[location]>]> != null:
+        - determine false
+    - if <[location].regions.filter_tag[<[filter_value].id.starts_with[no_snow]>].get[1].if_null[null]> != null:
+        - determine false
+    - determine true
+
 winter_snowfall:
     debug: false
     type: world
@@ -5,10 +18,21 @@ winter_snowfall:
         on block forms:
         - if !<context.material.advanced_matches[snow|ice]>:
             - stop
-        - if <proc[apartments_at].context[<context.location>]> != null:
+        - if !<proc[winter_valid_snow_location].context[<context.location>].if_null[true]>:
             - determine cancelled
-        - if <context.location.regions.filter_tag[<[filter_value].id.starts_with[no_snow]>].get[1].if_null[null]> != null:
-            - determine cancelled
+        on player walks:
+        - if <context.new_location.simple> == <context.old_location.simple>:
+            - stop
+        - if !<proc[winter_valid_snow_location].context[<context.old_location>]>:
+            - stop
+        - if <context.old_location.material.advanced_matches[snow]> && <context.old_location.material.level> > 1:
+            - if <util.random_chance[10]>:
+                - repeat 8:
+                    - define above <context.old_location.above[<[value].add[1]>]>
+                    - if <[above].material.name> != air:
+                        - stop
+                - adjustblock <context.old_location> level:<context.old_location.material.level.sub[1]>
+                - ratelimit <player> 1s
 
 winter_snowball:
     debug: false
@@ -20,7 +44,13 @@ winter_snowball:
             - stop
         - if <proc[apartments_at].context[<context.location>]> != null:
             - stop
+        - if <context.location.regions.filter_tag[<[filter_value].id.starts_with[no_snow]>].get[1].if_null[null]> != null:
+            - stop
         - narrate "<&8>[<&c><&l>!<&8>] <&7>You made a snowball using the snow on the ground!"
+        - if <context.location.material.level> == 1:
+            - modifyblock <context.location> air
+        - else:
+            - adjustblock <context.location> level:<context.location.material.level.sub[1]>
         - give slot:hand snowball
         - inventory flag slot:hand snowball_grab:true
         on player scrolls their hotbar:
