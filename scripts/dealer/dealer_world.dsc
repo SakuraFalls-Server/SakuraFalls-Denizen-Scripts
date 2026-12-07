@@ -22,14 +22,15 @@ dealer_interact_dropbox_task:
     script:
     - if <[player].has_flag[textbox_state]>:
         - stop
-    - if <[player].inventory.empty_slots> < <server.flag[dealer_order_total_quantity]>:
-        - narrate "<&c>You need to make more room in your inventory."
-        - stop
     - if <server.has_flag[dealer_lock_collect]>:
         - stop
     - if !<server.has_flag[dealer_loc]>:
         - stop
     - flag server dealer_lock_collect expire:30s
+    - if <[player].inventory.empty_slots> < <server.flag[dealer_order_total_quantity]>:
+        - narrate "<&c>You need to make more room in your inventory."
+        - flag server dealer_lock_collect:!
+        - stop
     - run storyboard_player_begin_atomic_sequence def.queue:<queue> def.player:<[player]>
     - ~run textbox_write def.player:<[player]> def.queue:<queue> "def.line3s:You opened the dropbox."
     - ~run textbox_write def.player:<[player]> def.queue:<queue> "def.line3s:You found an assortment $$nlof different weapons."

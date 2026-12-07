@@ -38,6 +38,9 @@ payto_command_payto:
         - if <[target].is_online.not>:
             - narrate "<&c>That player is no longer online."
             - stop
+        - if <[amount]> <= 0:
+            - narrate "<&c>Amount must be greater than 0!"
+            - stop
         - if <player.money> < <[amount]>:
             - narrate "<&c>You no longer have <[amount].as_money>."
             - stop

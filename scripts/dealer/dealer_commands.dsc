@@ -67,6 +67,9 @@ dealer_command_order:
         - if <server.has_flag[dealer_order_cooldown]>:
             - narrate "<&7>[Supplier]<&f> I'm already on my way delivering, be patient."
             - stop
+        - if <server.has_flag[dealer_loc]>:
+            - narrate "<&7>[Supplier]<&f> There is already an order placed somewhere."
+            - stop
         #
         - flag server dealer_order_cooldown:true expire:5m
         - flag server dealer_loc:<script[dealer_data].data_key[locations].random>
