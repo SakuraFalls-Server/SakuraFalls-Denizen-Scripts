@@ -26,14 +26,7 @@ character_command_rpname:
         - if <[used_already]> != <player.uuid>:
             - narrate "<&c>This RP name is already taken!"
             - stop
-    - define new_rpnames <server.flag[character_rpnames].if_null[<map[]>]>
-    - if <player.has_flag[character_rpname]>:
-        - define new_rpnames <[new_rpnames].exclude[<player.flag[character_rpname]>]>
-    - define new_rpnames <[new_rpnames].with[<[name]>].as[<player.uuid>]>
-    - flag <player> character_rpname:<[name]>
-    - flag server character_rpnames:<[new_rpnames]>
-    - adjust server save
-    - narrate format:formats_prefix "Set your RP Name to <&e><[name]><&7>."
+    - run character_set_name def.player:<player> def.name:<[name]>
 
 character_command_setdescription:
     debug: false

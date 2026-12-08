@@ -83,10 +83,7 @@ intro_interact_laptop_task_name_callback:
         - wait 1s
         - run anvil_input def.player:<player> "def.prompt:Character Name" def.callback:intro_interact_laptop_task_name_callback
         - stop
-    - execute as_player player:<[player]> "rpname <[name]>"
-    - if !<[player].has_flag[character_rpname]>:
-        - narrate targets:<[player]> "<&c>Your character name was not set. Please right click the laptop again."
-        - stop
+    - ~run character_set_name def.player:<player> def.name:<[name]>
     - ~run textbox_write def.player:<player> def.queue:<queue> def.line3s:<[name]>
     - ~run textbox_write def.player:<player> def.queue:<queue> "def.line3s:How nice!"
     - ~run textbox_write def.player:<player> def.queue:<queue> "def.line3s:Let's give them a description.$$nlDescribe their physical attributes."

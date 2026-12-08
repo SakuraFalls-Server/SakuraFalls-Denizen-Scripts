@@ -12,6 +12,20 @@ character_get_description:
     script:
     - determine <[player].flag[character_description].if_null[No<&sp>description<&sp>set.]>
 
+character_set_name:
+    debug: false
+    type: task
+    definitions: player|name
+    script:
+    - define new_rpnames <server.flag[character_rpnames].if_null[<map[]>]>
+    - if <[player].has_flag[character_rpname]>:
+        - define new_rpnames <[new_rpnames].exclude[<[player].flag[character_rpname]>]>
+    - define new_rpnames <[new_rpnames].with[<[name]>].as[<[player].uuid>]>
+    - flag <[player]> character_rpname:<[name]>
+    - flag server character_rpnames:<[new_rpnames]>
+    - adjust server save
+    - narrate format:formats_prefix targets:<[player]> "Set your RP Name to <&e><[name]><&7>."
+
 character_resync_all_names:
     debug: false
     type: task
