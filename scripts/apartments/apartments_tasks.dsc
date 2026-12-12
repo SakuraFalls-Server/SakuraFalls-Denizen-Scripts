@@ -58,7 +58,7 @@ apartments_add_member:
     script:
     - if !<[member].name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
         - stop
-    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+    - if !<[apartment].id.regex_matches[^apt[_-][a-zA-Z0-9_+-]{0,28}$]>:
         - stop
     - define owner <proc[apartments_owner].context[<[apartment]>]>
     - if <[owner]> == null:
@@ -79,7 +79,7 @@ apartments_add_moderator:
     script:
     - if !<[moderator].name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
         - stop
-    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+    - if !<[apartment].id.regex_matches[^apt[_-][a-zA-Z0-9_+-]{0,28}$]>:
         - stop
     - define owner <proc[apartments_owner].context[<[apartment]>]>
     - if <[owner]> == null:
@@ -101,7 +101,7 @@ apartments_remove_access:
     script:
     - if !<[member].name.regex_matches[^[a-zA-Z0-9_]{1,16}$]>:
         - stop
-    - if !<[apartment].id.regex_matches[^apt_[a-zA-Z0-9_+-]{0,28}$]>:
+    - if !<[apartment].id.regex_matches[^apt[_-][a-zA-Z0-9_+-]{0,28}$]>:
         - stop
     - define owner <proc[apartments_owner].context[<[apartment]>]>
     - if <[owner]> == null:
