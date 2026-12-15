@@ -12,6 +12,14 @@ itemregistry_update_tracker:
         - stop
     - define data <map[].with[item].as[<[item]>].with[uuid].as[<[uuid]>].with[inventory].as[<[new_inventory]>]>
     - flag server itemregistry:<server.flag[itemregistry].if_null[<map[]>].with[<[uuid]>].as[<[data]>]>
+    - define track_data <server.flag[itemregistry_tracker].if_null[<map[]>].get[<[uuid]>].if_null[<map[]>]>
+    - define latest <[track_data].get[latest].if_null[<list[]>].include[<[new_inventory].escaped>].get[-64].to[last]>
+    - define all <[track_data].get[all].if_null[<map[]>].with[<[new_inventory].escaped>].as[true]>
+    - define track_data <[track_data].with[latest].as[<[latest]>].with[all].as[<[all]>]>
+    - flag server itemregistry_tracker:<server.flag[itemregistry_tracker].if_null[<map[]>].with[<[uuid]>].as[<[track_data]>]>
+    - define holder_data <server.flag[itemregistry_holders].if_null[<map[]>].get[<[new_inventory].escaped>].if_null[<list[]>]>
+    - define holder_data <[holder_data].include[<[uuid]>]>
+    - flag server itemregistry_holders:<server.flag[itemregistry_holders].if_null[<map[]>].with[<[new_inventory].escaped>].as[<[holder_data]>]>
     - adjust server save
 
 itemregistry_registered_items_pattern:
@@ -269,3 +277,56 @@ itemregistry_menu_actions:
             - narrate targets:<[player]> <element[<&4><&l>[ I UNDERSTAND ]].on_click[<entry[update].command>]>
         - narrate targets:<[player]> <element[<&c><&l>[ UPDATE ITEM ] <&4>OP only].on_click[<entry[update_confirm].command>]>
     - narrate targets:<[player]> <&f>
+
+itemregistry_trace_nicer_format:
+    debug: false
+    type: procedure
+    definitions: escaped_inventory
+    script:
+    - define inventory <[escaped_inventory].unescaped>
+    - if <[inventory].inventory_type.equals[PLAYER]>:
+        - define uuid <[inventory].escaped.substring[28,63].if_null[null]>
+        - determine <&hover[uuid=<[uuid]>].type[SHOW_TEXT]>player=<player[<[uuid]>].name.if_null[null]><&end_hover>
+    - else:
+        - determine at=<[inventory].location.simple>
+
+itemregistry_trace_item:
+    debug: false
+    type: task
+    definitions: player|uuid
+    script:
+    - if !<server.flag[itemregistry_tracker].contains[<[uuid]>].if_null[false]>:
+        - narrate targets:<[player]> "<&c>No hold history for item <[uuid]>."
+        - stop
+    - define data <server.flag[itemregistry_tracker].get[<[uuid]>]>
+    - narrate targets:<[player]> "<&6>[<&2>Item Registry<&6>]"
+    - narrate targets:<[player]> "<&7>Latest 8 locations for item '<[uuid]>' (1st = latest):"
+    - narrate targets:<[player]> <[data].get[latest].get[-8].to[last].parse_tag[<proc[itemregistry_trace_nicer_format].context[<[parse_value]>]>].reverse.formatted>
+    - narrate targets:<[player]> "<&7>All known locations for this item:"
+    - narrate targets:<[player]> <[data].get[all].keys.parse_tag[<proc[itemregistry_trace_nicer_format].context[<[parse_value]>]>].formatted>
+
+itemregistry_trace_list:
+    debug: false
+    type: task
+    definitions: player|inventory|page
+    script:
+    - define page <[page].if_null[0]>
+    - define data <server.flag[itemregistry_holders].get[<[inventory].escaped>].if_null[<list[]>]>
+    - if <[data].is_empty>:
+        - narrate targets:<[player]> "<&c>No hold history for <[inventory]>."
+        - stop
+    - define max_page <[data].size.div_int[8]>
+    - if <[page]> < 0 || <[page]> > <[max_page]>:
+        - narrate targets:<[player]> "<&c>Pick a page between 1 and <[max_page].add[1]>."
+        - stop
+    - define uuids <[data].get[<[page].mul[8].add[1]>].to[<[page].add[1].mul[8]>]>
+    - narrate targets:<[player]> "<&6>[<&2>Item Registry<&6>] <&7>Trace <[inventory]>"
+    - foreach <[uuids]> as:uuid:
+        - define item <server.flag[itemregistry].if_null[<map[]>].get[<[uuid]>].get[item].if_null[null]>
+        - if <[item]> == null:
+            - narrate "<&6><[uuid]> <&c>was deleted"
+            - foreach next
+        - clickable save:uuid_button usages:1 until:1m:
+            - run itemregistry_trace_item def.player:<[player]> def.uuid:<[uuid]>
+        - narrate targets:<[player]> <element[<&6><[uuid]>=<&f><[item].display.if_null[<[item].material.name>]>].on_click[<entry[uuid_button].command>]>
+    - narrate targets:<[player]> "<&7>page <[page].add[1]>/<[max_page].add[1]> <&8>(click to view an item in detail)"
