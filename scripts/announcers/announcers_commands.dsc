@@ -14,7 +14,7 @@ announcers_command_intercom:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - define message <context.args.space_separated>
+    - define message <proc[text_remove_forbidden_chars].context[<context.args.space_separated>]>
     - announce "<&6>[<&c><&l>INTERCOM<&6>] <&7><&o>(<player.name>) <&f><proc[character_get_name].context[<player>]> says <&dq><[message]><&dq>"
 
 announcers_command_collegeintercom:
@@ -33,7 +33,7 @@ announcers_command_collegeintercom:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - define message <context.args.space_separated>
+    - define message <proc[text_remove_forbidden_chars].context[<context.args.space_separated>]>
     - define recipients <server.online_players.filter_tag[<[filter_value].has_permission[announcers.see.collegeintercom]>]>
     - narrate targets:<[recipients]> "<&6>[<&c><&l>COLLEGE INTERCOM<&6>] <&7><&o>(<player.name>) <&f><proc[character_get_name].context[<player>]> says <&dq><[message]><&dq>"
 
@@ -53,7 +53,7 @@ announcers_command_advert:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - define message <context.args.space_separated>
+    - define message <proc[text_remove_forbidden_chars].context[<context.args.space_separated>]>
     - announce "<&6>[<&2>Advert<&6>]<&f>: <&7><&o>(<player.name>) <&f><proc[character_get_name].context[<player>]> - <[message]>"
 
 announcers_command_news:
@@ -77,5 +77,5 @@ announcers_command_news:
         - narrate "<&c>Please enter a message!"
         - stop
     - flag <player> announcers_news:<util.time_now>
-    - define message <context.args.space_separated>
+    - define message <proc[text_remove_forbidden_chars].context[<context.args.space_separated>]>
     - announce "<&6>[<&d>News Report<&6>]<&f>: <&7><&o>(<player.name>) <&f><proc[character_get_name].context[<player>]> - <[message]>"

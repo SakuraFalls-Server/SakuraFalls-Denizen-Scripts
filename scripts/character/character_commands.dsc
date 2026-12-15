@@ -46,7 +46,7 @@ character_command_setdescription:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a description!"
         - stop
-    - define description <context.args.space_separated.parse_color.strip_color>
+    - define description <proc[text_remove_forbidden_chars].context[<context.args.space_separated.parse_color.strip_color>]>
     - flag <player> character_description:<[description]>
     - adjust server save
     - narrate format:formats_prefix "Changed your description! View it with /viewdescription."
