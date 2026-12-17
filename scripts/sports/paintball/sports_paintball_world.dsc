@@ -34,7 +34,7 @@ sports_paintball_world:
         - if <[shooter_team]> == <[victim_team]>:
             - stop
             # removed scoring
-        - define extra <proc[sports_arena].context[<[arena_id]>].get[extra_data]>
+        - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
         - teleport <[victim]> <[extra].get[<[victim_team]>_start]>
         - actionbar  "<&c>You were hit by <[shooter].name>!" targets:<[victim]>
         - actionbar "<&a>You hit <[victim].name>!" targets:<[shooter]>
