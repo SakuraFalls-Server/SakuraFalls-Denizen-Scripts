@@ -6,14 +6,15 @@ sports_paintball_world:
         on player right clicks block:
         - if !<player.has_flag[sports]>:
             - stop
-        - define arena_id <player.flag[sports].get[id]>
-        - if !<[arena_id].starts_with[sports_paintball]>:
+        - define id <player.flag[sports].get[id]>
+        - if !<[id].starts_with[sports_paintball]>:
             - stop
-        - if <proc[sports_arena_get_status].context[<[arena_id]>]> != normal:
+        - if <proc[sports_arena_get_status].context[<[id]>]> != normal:
             - stop
         - ratelimit <player> 5t
         # shoots a snowball when player clicks
-        - shoot snowball origin:<player.eye_location> speed:2.5 shooter:<player>
+        - shoot snowball origin:<player.eye_location> speed:2.5 shooter:<player> save:shot
+        - flag <entry[shot].shot_entity> paintball_shooter:<player>
         # just plays a sound when snowball is shot
         - playsound <player.location> sound:entity.snowball.throw volume:1.5 pitch:1
 
