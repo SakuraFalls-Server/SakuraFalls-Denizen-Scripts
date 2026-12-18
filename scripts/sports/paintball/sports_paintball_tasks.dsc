@@ -18,7 +18,7 @@ sports_paintball_join:
             - wait 1s
         - if <proc[sports_arena_player_count].context[<[id]>]> < 2:
             - stop
-        - run sports_paintball_restart_game def.id:<[id]>
+        - run sports_paintball_restart_game def.id:<[id]> def.reset:true
     - if <[count]> <2:
         - run sports_paintball_idle_game def.id:<[id]>
 
@@ -30,7 +30,7 @@ sports_paintball_leave:
     definitions: id|player
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
-    - inventory update  player:<[player]>
+    - fakeitem air slot:1 players:<[player]>
     - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
     - if <proc[sports_arena_player_count].context[<[id]>]> <= 1:
@@ -59,6 +59,7 @@ sports_paintball_restart_game:
     - run sports_arena_redistribute def.id:<[id]>
     - define teams <proc[sports_arena_teams].context[<[id]>]>
     - define all_players <[teams].get[red].include[<[teams].get[blue]>]>
+    - define data <server.flag[sports_paintball_data].if_null[<map[]>].get[<[id]>].if_null[<map[round=0;red_wins=0;blue_wins=0]>]>
     # tracking the round now
     - if <[reset].if_null[false]>:
         - define round 1
@@ -70,11 +71,11 @@ sports_paintball_restart_game:
     # reset players for the round, removes the out factor, gives melon, and tps them to team
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - inventory update player:<[player]>
+        - fakeitem glistening_melon_slice slot:1 players:<[player]>
         - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
-    - narrate targets:<[teams].get[red].include[<[teams].get[blue]>]> format:formats_prefix "Next round..."
-    - title targets:<[teams].get[red].include[<[teams].get[blue]>]> "title:<&e>Next Round" fade_in:0 fade_out:0 stay:1s
+    - narrate targets:<[teams].get[red].include[<[teams].get[blue]>]> format:formats_prefix "Next round... Round <[round]>/6."
+    - title targets:<[teams].get[red].include[<[teams].get[blue]>]> "title:<&e> Round <[round]>/6" fade_in:0 fade_out:0 stay:1s
     - playsound <[teams].get[red].include[<[teams].get[blue]>]> sound:BLOCK_NOTE_BLOCK_PLING pitch:1 volume:30
 
 sports_paintball_idle_game:

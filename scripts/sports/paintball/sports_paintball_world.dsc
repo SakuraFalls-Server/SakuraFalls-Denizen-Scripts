@@ -11,6 +11,8 @@ sports_paintball_world:
             - stop
         - if <proc[sports_arena_get_status].context[<[id]>]> != normal:
             - stop
+        - if <player.has_flag[sports_paintball_out]>:
+            - stop
         - ratelimit <player> 5t
         # shoots a snowball when player clicks
         - shoot snowball origin:<player.eye_location> speed:2.5 shooter:<player> save:shot
@@ -22,19 +24,30 @@ sports_paintball_world:
         on snowball hits entity:player:
         - if !<context.projectile.has_flag[paintball_shooter]>:
             - stop
-            # i think? unless i just keep it as - define victim ?
+            # making sure they have their flags (in a sports game)
         - define victim <context.hit_entity>
-        - define shooter <context.shooter>
+        - define shooter <context.projectile.flag[paintball_shooter]>
+        - if <[shooter].has_flag[sports]> || <[victim].has_flag[sports]>:
+            - stop
         - define shooter_team <[shooter].flag[sports].get[team]>
-        # so i could put - define shooter_team <context.projectile.flag[id]> for the arena_id?
-        - define arena_id <[shooter].flag[sports].get[id]>
-        - if !<[victim].has_flag[sports]> && <[victim].flag[sports].get[id]> != <[arena_id]>:
+        - define id <[shooter].flag[sports].get[id]>
+        - if !<[victim].has_flag[sports]> || <[victim].flag[sports].get[id]> != <[id]>:
             - stop
         - define victim_team <[victim].flag[sports].get[team]>
         - if <[shooter_team]> == <[victim_team]>:
             - stop
-            # removed scoring
+           # precautions
+        - if !<[id].starts_with[sports_paintball]>:
+            - stop
+        - if <proc[sports_arena_get_status].context[<[id]>]> != normal:
+            - stop
+        - if <[victim].flag[sports].get[id]> != <[id]>:
+            - stop
+        - if <[victim].has_flag[sports_paintball_out]>:
+            - stop
         - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
+        - flag <[victim]> sports_paintball_out:true
+        - fakeitem air slot:1 players:<[victim]>
         - teleport <[victim]> <[extra].get[<[victim_team]>_start]>
         - actionbar  "<&c>You were hit by <[shooter].name>!" targets:<[victim]>
         - actionbar "<&a>You hit <[victim].name>!" targets:<[shooter]>
