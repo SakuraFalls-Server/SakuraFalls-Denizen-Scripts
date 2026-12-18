@@ -27,7 +27,7 @@ sports_paintball_world:
             # making sure they have their flags (in a sports game)
         - define victim <context.hit_entity>
         - define shooter <context.projectile.flag[paintball_shooter]>
-        - if <[shooter].has_flag[sports]> || <[victim].has_flag[sports]>:
+        - if !<[shooter].has_flag[sports]> || !<[victim].has_flag[sports]>:
             - stop
         - define shooter_team <[shooter].flag[sports].get[team]>
         - define id <[shooter].flag[sports].get[id]>
@@ -48,6 +48,15 @@ sports_paintball_world:
         - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
         - flag <[victim]> sports_paintball_out:true
         - fakeitem air slot:1 players:<[victim]>
-        - teleport <[victim]> <[extra].get[<[victim_team]>_start]>
+        - teleport <[victim]> <[extra].get[exit]>
         - actionbar  "<&c>You were hit by <[shooter].name>!" targets:<[victim]>
         - actionbar "<&a>You hit <[victim].name>!" targets:<[shooter]>
+        - define teams <proc[sports_arena_teams].context[<[id]>]>
+        - define alive <[teams].get[<[victim_team]>].filter[has_flag[sports_paintball_out].not]>
+        - if <[alive].is_empty>:
+            - if <[victim_team]> == red:
+                - define winner blue
+            - else:
+                - define winner red
+            - run sports_paintball_round_end def.id:<[id]> def.winner:<[winner]>
+        # checks when a player is out and if the game should end due to them being the last player on said team, decides winning team
