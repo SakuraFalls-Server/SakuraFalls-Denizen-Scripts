@@ -30,11 +30,13 @@ sports_paintball_leave:
     definitions: id|player
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
+    - flag <[player]> sports_paintball_out:!
     - fakeitem air slot:1 players:<[player]>
     - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
-    - if <proc[sports_arena_player_count].context[<[id]>]> <= 1:
-        - run sports_paintball_idle_game def.id:<[id]>
+    - if <proc[sports_arena_get_status].context[<[id]>]> == normal:
+        - if <proc[sports_arena_player_count].context[<[id]>]> <= 1:
+            - run sports_paintball_idle_game def.id:<[id]>
 
 sports_paintball_redistribute:
     debug: false
@@ -74,9 +76,13 @@ sports_paintball_restart_game:
         - fakeitem glistening_melon_slice slot:1 players:<[player]>
         - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
-    - narrate targets:<[teams].get[red].include[<[teams].get[blue]>]> format:formats_prefix "Next round... Round <[round]>/6."
-    - title targets:<[teams].get[red].include[<[teams].get[blue]>]> "title:<&e> Round <[round]>/6" fade_in:0 fade_out:0 stay:1s
-    - playsound <[teams].get[red].include[<[teams].get[blue]>]> sound:BLOCK_NOTE_BLOCK_PLING pitch:1 volume:30
+    - if <[round]> > 6:
+        - define round_text "Sudden Death!"
+    - else:
+        - define round_text "Round <[round]>/6"
+    - narrate targets:<[all_players]> format:formats_prefix "<[round_text]>"
+    - title targets:<[all_players]> "title:<&e><[round_text]>" fade_in:0 fade_out:0 stay:1s
+    - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_PLING pitch:1 volume:30
 
 sports_paintball_idle_game:
     debug: false
@@ -85,11 +91,16 @@ sports_paintball_idle_game:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - define teams <proc[sports_arena_teams].context[<[id]>]>
+    - define all_players <[teams].get[red].include[<[teams].get[blue]>]>
     - run sports_arena_set_status def.id:<[id]> def.status:waiting
+    - foreach <[all_players]> as:player:
+        - flag <[player]> sports_paintball_out:!
+        - fakeitem air slot:1 players:<[player]>
     - teleport <[teams].get[red].include[<[teams].get[blue]>]> <[extra].get[red_start]>
-    - narrate targets:<[teams].get[red].include[<[teams].get[blue]>]> format:formats_prefix "Not enough players. Waiting..."
-    - title targets:<[teams].get[red].include[<[teams].get[blue]>]> title:<&7>Waiting fade_in:0 fade_out:0 stay:3s
-    - playsound <[teams].get[red].include[<[teams].get[blue]>]> sound:BLOCK_NOTE_BLOCK_HAT pitch:1 volume:30
+    - narrate targets:<[all_players]> format:formats_prefix "Not enough players. Waiting..."
+    - title targets:<[all_players]> title:<&7>Waiting fade_in:0 fade_out:0 stay:3s
+    - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_HAT pitch:1 volume:30
+    - flag server sports_paintball_data:<server.flag[sports_paintball_data].if_null[<map[]>].exclude[<[id]>]>
 
 # new scoring system as well
 sports_paintball_round_end:
@@ -139,14 +150,9 @@ sports_paintball_round_end:
         - else if <[blue_wins]> > <[red_wins]>:
             - narrate targets:<[all_players]> format:formats_prefix "<&9>Blue team <&7>wins the match!(<[blue_wins]>-<[red_wins]>)"
             - title targets:<[all_players]> "title:<&9>Blue wins!" fade_in:0 fade_out:0 stay:3s
-        - else:
-            - narrate targets:<[all_players]> format:formats_prefix "<&7>It's a tie! <&7>Next round will determine the winner!"
-            - title targets:<[all_players]> "title:<&7>It's a tie!" fade_in:0 fade_out:0 stay:3s
         - wait 2s
         - foreach <[all_players]> as:player:
-            - flag <[player]> sports_paintball_out:!
-            - fakeitem air slot:1 players:<[player]>
-            - teleport <[player]> <[extra].get[exit]>
+            - run sports_arena_leave def.id:<[id]> def.player:<[player]>
         - flag server sports_paintball_data:<server.flag[sports_paintball_data].if_null[<map[]>].exclude[<[id]>]>
         - run sports_arena_set_status def.id:<[id]> def.status:waiting
     - else:
