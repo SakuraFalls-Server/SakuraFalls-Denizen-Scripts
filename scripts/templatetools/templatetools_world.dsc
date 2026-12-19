@@ -65,6 +65,8 @@ templatetools_world_preview:
         on player left clicks block:
         - if !<player.has_permission[templatetools.tools.schematic]>:
             - stop
+        - if <player.gamemode> != creative:
+            - stop
         - if !<player.item_in_hand.advanced_matches[spider_eye]>:
             - stop
         - if !<player.has_flag[templatetools_pack]>:

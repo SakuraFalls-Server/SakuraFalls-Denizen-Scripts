@@ -52,6 +52,7 @@ tabcomplete_config:
             - langcallw
             - cally
             - callw
+            - long
             - yell
             - y
             - whisper
@@ -82,6 +83,9 @@ tabcomplete_config:
             - profiles
             - settings
             - dailyreward
+            - areashop
+            - phonenumber
+            
         intercom:
             permission: group.intercom
             commands:

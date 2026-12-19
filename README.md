@@ -34,9 +34,11 @@ https://ci.citizensnpcs.co/job/Depenizen/
 https://ci.citizensnpcs.co/job/dDiscordBot/
 3. **LiteProfiles** (latest)  
 https://github.com/fishydarwin/LiteProfiles
-4. **PlaceholderAPI** (latest)
+4. **PlaceholderAPI** (latest)  
 https://www.spigotmc.org/resources/placeholderapi.6245/
 5. **AreaShop** (2.6.1) *(JLyne Fork, Manually Built for 26.1.2)*  
 https://github.com/JLyne/AreaShop
 6. **ProtocolLib** (5.4.0)  
 https://www.spigotmc.org/resources/protocollib.1997/
+7. **FastCustomBlock** (latest)  
+https://github.com/SakuraFalls-Server/SakuraFalls-FastCustomBlock

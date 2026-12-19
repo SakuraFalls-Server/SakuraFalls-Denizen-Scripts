@@ -13,6 +13,16 @@ vehicles_world:
         - if <player.has_flag[vehicles]>:
             - define vehicle <player.flag[vehicles]>
             - run vehicle_pickup def.vehicle_entity:<[vehicle]>
+        on player joins:
+        - if <player.has_flag[vehicles_pending]>:
+            - define pending <player.flag[vehicles_pending]>
+            - if <player.inventory.can_fit[<[pending]>]>:
+                - give <[pending]> player:<player>
+                - flag <player> vehicles_pending:!
+                - narrate targets:<player> format:formats_prefix "Restored pending vehicle item!"
+                - adjust server save
+            - else:
+                - narrate targets:<player> "<&c>Free inventory space to receive your pending vehicle!"
         # vehicle tick
         on tick:
         - ratelimit server 1t
@@ -97,8 +107,11 @@ vehicles_world:
                     - run vehicle_pickup def.vehicle_entity:<[vehicle]>
                 - narrate <&e><underline><element[Pick up].on_click[<entry[pickup].command>]>
                 - stop
-            - ~run vehicle_create def.vehicle_id:<player.item_in_hand.flag[vehicles]> def.vehicle_item:<player.item_in_hand> def.owner:<player> def.location:<player.location> save:result
-            - define vehicle <entry[result].created_queue.determination.get[1]>
+            - ~run vehicle_create def.vehicle_id:<player.item_in_hand.flag[vehicles].if_null[null]> def.vehicle_item:<player.item_in_hand> def.owner:<player> def.location:<player.location> save:result
+            - define vehicle <entry[result].created_queue.determination.get[1].if_null[null]>
+            - if <[vehicle]> == null:
+                - narrate "<&c>Invalid vehicle item! Please contact staff."
+                - stop
             - flag <player> vehicles:<[vehicle]>
             - take iteminhand
 

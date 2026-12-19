@@ -4,6 +4,8 @@ furniture_world_noteblock:
     type: world
     events:
         on player places note_block:
+        - if <player.gamemode> != CREATIVE:
+            - determine cancelled
         - if <player.item_in_hand.custom_model_data.if_null[0]> > 0:
             - define noteblock <proc[furniture_cmd_to_noteblock].context[<context.item_in_hand.custom_model_data.if_null[null]>]>
             - if <[noteblock]> != null:
@@ -40,6 +42,8 @@ furniture_world_custom_block:
     type: world
     events:
         on player right clicks block:
+        - if <player.gamemode> != CREATIVE:
+            - stop
         - if !<player.has_permission[furniture.customblock.place]> && !<player.is_op>:
             - stop
         - if <context.item.material.advanced_matches[air]>:
@@ -79,15 +83,11 @@ furniture_world_custom_block:
         on player breaks block:
         - if <proc[custom_block_at].context[<context.location>]> == null:
             - stop
+        - if <player.gamemode> != CREATIVE:
+            - determine cancelled
         - if !<player.has_permission[furniture.customblock.break]> && !<player.is_op>:
-            - determine cancelled passively
-            - stop
+            - determine cancelled
         - run custom_block_destroy def.at:<context.location>
-        #
-        # WORLDEDIT COMPATIBILITY
-        #
-        on custom event id:worldedit_edit:
-        - announce to_ops "Actor: <context.actor>; Locations: <context.locations>"
 
 # COLLISION BLOCK HANDLERS
 furniture_world_collision_block:

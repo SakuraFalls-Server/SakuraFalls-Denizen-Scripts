@@ -18,7 +18,10 @@ vehicle_create:
     #
     - define vehicle_id <[vehicle_id].to_lowercase>
     - define vehicle <map[]>
-    - define vehicle_data <script[vehicles_config].data_key[vehicles].get[<[vehicle_id]>]>
+    - define vehicle_data <script[vehicles_config].data_key[vehicles].get[<[vehicle_id]>].if_null[null]>
+    - if <[vehicle_data]> == null:
+        - debug error "Vehicle create failed: unknown vehicle_id <[vehicle_id]>!"
+        - stop
     - define vehicle <[vehicle].with[id].as[<[vehicle_id]>]>
     - define vehicle <[vehicle].with[owner].as[<[owner]>]>
     - define vehicle <[vehicle].with[acceleration].as[<[vehicle_data].get[acceleration]>]>
@@ -108,11 +111,9 @@ vehicle_pickup:
             - narrate targets:<[owner]> format:formats_prefix "Picked up previous vehicle!"
     - else:
         - if <[owner].is_online>:
-            - narrate "<&c>You don't have enough space in your inventory to pick up the vehicle!"
+            - narrate targets:<[owner]> "<&c>You don't have enough space in your inventory to pick up the vehicle!"
         - else:
-            # praying there's nothing there... will special-flag just in case
-            - flag <[owner]> vehicles_i_need_help:<player.inventory.map_slots.get[18]>
+            - flag <[owner]> vehicles_pending:<[item]>
             - adjust server save
-            - inventory set slot:18 origin:<[item]> player:<[owner]>
             - run vehicle_destroy def.vehicle_entity:<[vehicle_entity]>
             - flag <[owner]> vehicles:!

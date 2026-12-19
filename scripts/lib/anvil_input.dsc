@@ -46,6 +46,7 @@ anvil_input_world:
         - if <context.slot> != 3:
             - stop
         - define result <context.item.display.if_null[<context.inventory.slot[1].display.if_null[<empty>]>].strip_color>
+        - define result <proc[text_remove_forbidden_chars].context[<[result]>]>
         - define callback <player.flag[anvil_input]>
         - flag <player> anvil_input:!
         - playsound sound:input.ok <player> custom

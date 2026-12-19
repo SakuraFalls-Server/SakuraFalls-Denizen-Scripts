@@ -20,6 +20,7 @@ staffmessage_command_staffmessage:
         - narrate "<&c>Player not found."
         - stop
     - define message <context.raw_args.after[<context.args.get[1]>].trim>
+    - define message <proc[text_remove_forbidden_chars].context[<[message]>]>
     - run staffmessage_send_staff_to_player def.staff:<player> def.target:<[target]> def.message:<[message]>
 
 staffmessage_command_stafflooc:
@@ -38,7 +39,7 @@ staffmessage_command_stafflooc:
     - if <context.args.size> <= 0:
         - narrate "<&c>Usage: /stafflooc <&lt>message<&gt>"
         - stop
-    - run staffmessage_looc def.staff:<player> def.message:<context.raw_args>
+    - run staffmessage_looc def.staff:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args>]>
 
 staffmessage_command_staffooc:
     debug: false
@@ -56,7 +57,7 @@ staffmessage_command_staffooc:
     - if <context.args.size> <= 0:
         - narrate "<&c>Usage: /staffooc <&lt>message<&gt>"
         - stop
-    - run staffmessage_ooc def.staff:<player> def.message:<context.raw_args>
+    - run staffmessage_ooc def.staff:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args>]>
 
 staffmessage_command_staffreply:
     debug: false
@@ -82,4 +83,4 @@ staffmessage_command_staffreply:
         - flag player staffmessage_last_staff:!
         - narrate "<&c>The staff member is no longer online."
         - stop
-    - run staffmessage_reply_player_to_staff def.player:<player> def.staff:<[staff]> def.message:<context.raw_args>
+    - run staffmessage_reply_player_to_staff def.player:<player> def.staff:<[staff]> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args>]>

@@ -26,6 +26,9 @@ templatetools_command_ttpack:
     - if <context.source_type> != player:
         - narrate "<&c>Please run this command as a player."
         - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - if <context.args.size> != 1:
         - narrate "<&c>Invalid use. Please try /<context.alias> (pack)."
         - stop
@@ -50,6 +53,9 @@ templatetools_command_ttschematic:
     script:
     - if <context.source_type> != player:
         - narrate "<&c>Please run this command as a player."
+        - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
         - stop
     - if <context.args.size> != 1:
         - narrate "<&c>Invalid use. Please try /<context.alias> (schematic)."
@@ -79,6 +85,9 @@ templatetools_command_ttundo:
     - if <context.source_type> != player:
         - narrate "<&c>Please run this command as a player."
         - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - if <player.flag[templatetools_undo].if_null[<list[]>].is_empty>:
         - narrate format:templatetools_formats_main "Nothing left to undo."
         - stop
@@ -100,6 +109,9 @@ templatetools_command_ttsetcursor:
     - if <context.source_type> != player:
         - narrate "<&c>Please run this command as a player."
         - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - define material <player.cursor_on.material.if_null[null]>
     - if <[material]> == null:
         - narrate "<&c>Invalid material. Please look at a material to set first!"
@@ -107,6 +119,9 @@ templatetools_command_ttsetcursor:
     - define we_selection <player.we_selection.if_null[null]>
     - if <[we_selection]> == null:
         - narrate "<&c>You must first make a WorldEdit selection."
+        - stop
+    - if <[we_selection].volume> > 50000:
+        - narrate "<&c>Selection too large (max 50000 blocks)."
         - stop
     - ~modifyblock <[we_selection]> <[material]> no_physics
     - narrate format:templatetools_formats_main "Set cursor blocks (<[we_selection].volume.if_null[?]>)."
@@ -121,6 +136,12 @@ templatetools_command_that:
     tab completions:
         1: <list[]>
     script:
+    - if <context.source_type> != player:
+        - narrate "<&c>Please run this command as a player."
+        - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - define material <player.cursor_on.material.if_null[null]>
     - if <[material]> == null:
         - narrate "<&c>Nothing to copy."
@@ -144,9 +165,15 @@ templatetools_command_distributeover:
     - if <context.source_type> != player:
         - narrate "<&c>Please run this command as a player."
         - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - define we_selection <player.we_selection.if_null[null]>
     - if <[we_selection]> == null:
         - narrate "<&c>You must first make a WorldEdit selection."
+        - stop
+    - if <[we_selection].volume> > 50000:
+        - narrate "<&c>Selection too large (max 50000 blocks)."
         - stop
     - if <context.args.length> < 3:
         - narrate "<&c>Please provide a desired-x, desired-y, and material value."
@@ -195,6 +222,12 @@ templatetools_command_fastcommandpush:
         1: <server.flag[templatetools_fastcommands].keys.if_null[<list[]>]>
         2: command
     script:
+    - if <context.source_type> != player:
+        - narrate "<&c>Please run this command as a player."
+        - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - if <context.args.length> < 2:
         - narrate "<&c>Please provide a name and command!"
         - stop
@@ -209,10 +242,16 @@ templatetools_command_fastcommandpop:
     name: fastcommandpop
     description: Removes a command from a fast command by name.
     usage: /fastcommandpop (name)
-    permission: templatetools.command.fastcommandpoop
+    permission: templatetools.command.fastcommandpop
     tab completions:
         1: <server.flag[templatetools_fastcommands].keys.if_null[<list[]>]>
     script:
+    - if <context.source_type> != player:
+        - narrate "<&c>Please run this command as a player."
+        - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
+        - stop
     - if <context.args.length> < 1:
         - narrate "<&c>Please provide a name and command."
         - stop
@@ -229,12 +268,15 @@ templatetools_command_fastcommand:
     name: fastcommand
     description: Executes all pushed commands sequentially as the player.
     usage: /fastcommand (name)
-    permission: templatetools.command.distributeover
+    permission: templatetools.command.fastcommand
     tab completions:
         1: <server.flag[templatetools_fastcommands].keys.if_null[<list[]>]>
     script:
     - if <context.source_type> != player:
         - narrate "<&c>Please run this command as a player."
+        - stop
+    - if <player.gamemode> != creative:
+        - narrate "<&c>You must be in creative mode to use this command."
         - stop
     - if <context.args.length> < 1:
         - narrate "<&c>Please provide a name."

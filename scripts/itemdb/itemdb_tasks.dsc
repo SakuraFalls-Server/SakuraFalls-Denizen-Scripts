@@ -18,6 +18,7 @@ itemdb_unstore:
     type: task
     definitions: name
     script:
+    
     - flag server itemdb:<server.flag[itemdb].if_null[<list[]>].filter_tag[<[filter_value].display.strip_color.to_lowercase.equals[<[name]>].not>]>
     - adjust server save
 
@@ -33,6 +34,8 @@ itemdb_menu:
     type: task
     definitions: player|page|filter
     script:
+    - if <[player].if_null[null]> == null:
+        - stop
     - define page <[page].if_null[0]>
     - define contents <map[]>
     - if <[filter]> != null:
@@ -78,6 +81,8 @@ itemdb_give:
     type: task
     definitions: player|item
     script:
+    - if <[player].if_null[null]> == null:
+        - stop
     - if !<[player].inventory.can_fit[<[item]>]>:
         - narrate "<&c>You don't have enough space in your inventory."
         - stop

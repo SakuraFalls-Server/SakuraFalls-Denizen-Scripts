@@ -40,6 +40,7 @@ friends_command_friend:
             - define message <element[]>
             - if <context.args.size> >= 3:
                 - define message <context.args.get[3].to[last].space_separated>
+            - define message <proc[text_remove_forbidden_chars].context[<[message]>]>
             - run friends_send_request def.player:<player> def.target:<[target]> def.message:<[message]>
         - case accept:
         # ACCEPT FRIEND
@@ -99,6 +100,7 @@ friends_command_friend:
                 - narrate format:formats_prefix "<&c>Usage: /friend reply <&lt>message<&gt>"
                 - stop
             - define message <context.args.get[2].to[last].space_separated>
+            - define message <proc[text_remove_forbidden_chars].context[<[message]>]>
             - run friends_reply def.player:<player> def.message:<[message]>
         - case wipe:
         # WIPE ALL FRIENDS (prompts a confirm message after)

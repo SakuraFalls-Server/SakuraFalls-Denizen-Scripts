@@ -6,6 +6,8 @@ areashop_right_click_sign_patch:
     - define player <server.match_player[<[player_name]>].if_null[null]>
     - if <[player]> == null:
         - stop
+    - if !<[region].regex_matches[^[a-zA-Z0-9_+-]{1,32}$]>:
+        - stop
     - define yaml_id areashop_temp_<util.random.int[100000].to[999999]>
     - ~yaml load:../AreaShop/regions/<[region]>.yml id:<[yaml_id]>
     - define buyer <yaml[<[yaml_id]>].read[buy.buyer].if_null[null]>
@@ -17,6 +19,8 @@ areashop_right_click_sign_patch:
     - if <[buyer]> == null && <[renter]> == null:
         - narrate targets:<[player]> "<&7>Currently <&a>available<&7>."
         - clickable save:purchase:
+            - if !<[region].regex_matches[^[a-zA-Z0-9_+-]{1,32}$]>:
+                - stop
             - if <[is_rent]>:
                 - execute as_player "as rent <[region]>"
             - else:
@@ -27,18 +31,20 @@ areashop_right_click_sign_patch:
         - define buyer_player <player[<[buyer]>]>
         - narrate targets:<[player]> "<&7>Currently <&c>unavailable<&7>."
         - narrate targets:<[player]> "<&7>This region is <&6>purchased<&7> by <&e><[buyer_player].name>"
-        - if <[player].equals[<[buyer_player]>]>:
-            - clickable save:sell:
-                - execute as_player "as sell <[region]>"
-                - execute as_server "as reload"
-            - narrate targets:<[player]> <element[<&c><&l>[ CANCEL PURCHASE ]].on_click[<entry[sell].command>]>
+        ## See ticket 144; this can lead to apartment raiding so has been disabled.
+        # - if <[player].equals[<[buyer_player]>]>:
+        #     - clickable save:sell:
+        #         - execute as_player "as sell <[region]>"
+        #         - execute as_server "as reload"
+        #     - narrate targets:<[player]> <element[<&c><&l>[ CANCEL PURCHASE ]].on_click[<entry[sell].command>]>
     - else:
         - define renter_player <player[<[renter]>]>
         - narrate targets:<[player]> "<&7>Currently <&c>unavailable<&7>."
         - narrate targets:<[player]> "<&7>This region is <&e>rented<&7> by <&e><[renter_player].name>"
-        - if <[player].equals[<[renter_player]>]>:
-            - clickable save:unrent:
-                - execute as_player "as unrent <[region]>"
-                - execute as_server "as reload"
-            - narrate targets:<[player]> <element[<&c><&l>[ CANCEL YOUR RENT ]].on_click[<entry[unrent].command>]>
+        ## See ticket 144; this can lead to apartment raiding so has been disabled.
+        # - if <[player].equals[<[renter_player]>]>:
+        #     - clickable save:unrent:
+        #         - execute as_player "as unrent <[region]>"
+        #         - execute as_server "as reload"
+        #     - narrate targets:<[player]> <element[<&c><&l>[ CANCEL YOUR RENT ]].on_click[<entry[unrent].command>]>
     - narrate targets:<[player]> <&f>

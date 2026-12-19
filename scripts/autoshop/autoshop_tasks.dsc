@@ -42,6 +42,8 @@ autoshop_buy:
     type: task
     definitions: player|price|item
     script:
+    - if <[player].if_null[null]> == null:
+        - stop
     - ratelimit <[player]> 10t
     - if <[player].money> < <[price]>:
         - narrate targets:<[player]> "<&c>You need at least ¥<[price]> for this item, but only have ¥<[player].money.as_money>!"

@@ -27,7 +27,7 @@ chat_command_ooc:
     - else if <player.has_flag[chat_disableooc]>:
         - narrate "<&c>You cannot use OOC chat while it is disabled. Please enable it first."
         - stop
-    - run chat_channel_ooc def.player:<player> def.message:<context.raw_args.escaped.replace[&].with[&\]>
+    - run chat_channel_ooc def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.escaped.replace[&].with[&\]>]>
 
 chat_command_looc:
     debug: false
@@ -47,7 +47,27 @@ chat_command_looc:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_looc def.player:<player> def.message:<context.raw_args.escaped.replace[&].with[&\]>
+    - run chat_channel_looc def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.escaped.replace[&].with[&\]>]>
+
+chat_command_long:
+    debug: false
+    type: command
+    name: long
+    usage: /long (message)
+    description: Sends a message in IC, 1st person action, long range.
+    permission: chat.command.chat.long
+    aliases:
+    - LONG
+    tab completions:
+        1: <&lt>message<&gt>
+    script:
+    - if <context.source_type> != player:
+        - narrate "<&c>Please run this command as a player."
+        - stop
+    - if <context.args.size> <= 0:
+        - narrate "<&c>Please enter a message!"
+        - stop
+    - run chat_channel_ic_long def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
 
 chat_command_me:
     debug: false
@@ -67,7 +87,7 @@ chat_command_me:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_me def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_me def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_meclose:
     debug: false
@@ -89,7 +109,7 @@ chat_command_meclose:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_mec def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_mec def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_melong:
     debug: false
@@ -111,7 +131,7 @@ chat_command_melong:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_mel def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_mel def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_whisper:
     debug: false
@@ -133,7 +153,7 @@ chat_command_whisper:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_whisper def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_whisper def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_yell:
     debug: false
@@ -155,7 +175,7 @@ chat_command_yell:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_yell def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_yell def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_my:
     debug: false
@@ -175,7 +195,7 @@ chat_command_my:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_my def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_my def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_it:
     debug: false
@@ -195,7 +215,7 @@ chat_command_it:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_it def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_it def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_itclose:
     debug: false
@@ -216,7 +236,7 @@ chat_command_itclose:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_itc def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_itc def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_itl:
     debug: false
@@ -237,7 +257,7 @@ chat_command_itl:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_ic_itl def.player:<player> def.message:<context.raw_args.parse_color.escaped.replace[&].with[&\]>
+    - run chat_channel_ic_itl def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.parse_color.escaped.replace[&].with[&\]>]>
 
 chat_command_languageadd:
     debug: false
@@ -366,7 +386,7 @@ chat_command_language:
     - if !<player.flag[chat_languages].contains[<[language]>].if_null[false]>:
         - narrate "<&c>Your character cannot speak in <[language]>."
         - stop
-    - run chat_channel_ic_language def.player:<player> def.message:<context.raw_args.split.get[2].to[last].space_separated.parse_color.escaped.replace[&].with[&\]> def.language:<[language]>
+    - run chat_channel_ic_language def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.split.get[2].to[last].space_separated.parse_color.escaped.replace[&].with[&\]>]> def.language:<[language]>
 
 chat_command_languagewhisper:
     debug: false
@@ -395,7 +415,7 @@ chat_command_languagewhisper:
     - if !<player.flag[chat_languages].contains[<[language]>].if_null[false]>:
         - narrate "<&c>Your character cannot speak in <[language]>."
         - stop
-    - run chat_channel_ic_languagewhisper def.player:<player> def.message:<context.raw_args.split.get[2].to[last].space_separated.parse_color.escaped.replace[&].with[&\]> def.language:<[language]>
+    - run chat_channel_ic_languagewhisper def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.split.get[2].to[last].space_separated.parse_color.escaped.replace[&].with[&\]>]> def.language:<[language]>
 
 chat_command_languageyell:
     debug: false
@@ -424,7 +444,7 @@ chat_command_languageyell:
     - if !<player.flag[chat_languages].contains[<[language]>].if_null[false]>:
         - narrate "<&c>Your character cannot speak in <[language]>."
         - stop
-    - run chat_channel_ic_languageyell def.player:<player> def.message:<context.raw_args.split.get[2].to[last].space_separated.parse_color.escaped.replace[&].with[&\]> def.language:<[language]>
+    - run chat_channel_ic_languageyell def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.split.get[2].to[last].space_separated.parse_color.escaped.replace[&].with[&\]>]> def.language:<[language]>
 
 chat_command_modchat:
     debug: false
@@ -446,7 +466,7 @@ chat_command_modchat:
     - if <context.args.size> <= 0:
         - narrate "<&c>Please enter a message!"
         - stop
-    - run chat_channel_modchat def.player:<player> def.message:<context.raw_args.escaped.replace[&].with[&\]>
+    - run chat_channel_modchat def.player:<player> def.message:<proc[text_remove_forbidden_chars].context[<context.raw_args.escaped.replace[&].with[&\]>]>
 
 ##
 ## Channel switch
