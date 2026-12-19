@@ -8,6 +8,7 @@ sports_paintball_join:
         - teleport <[player]> <[extra].get[red_start]>
     - else if <[team]> == blue:
         - teleport <[player]> <[extra].get[blue_start]>
+    ## <item[glistering_melon_slice[display=...;custom_model-data=...;mechanism_name=...]]>
     - fakeitem glistening_melon_slice slot:1 players:<[player]>
     - define count <proc[sports_arena_player_count].context[<[id]>]>
     - if <[count]> == 2:
@@ -28,7 +29,7 @@ sports_paintball_leave:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - flag <[player]> sports_paintball_out:!
-    - fakeitem air slot:1 players:<[player]>
+    - inventory update player:<[player]>
     - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
     - if <proc[sports_arena_get_status].context[<[id]>]> == normal:
@@ -58,25 +59,27 @@ sports_paintball_restart_game:
     - run sports_arena_redistribute def.id:<[id]>
     - define teams <proc[sports_arena_teams].context[<[id]>]>
     - define all_players <[teams].get[red].include[<[teams].get[blue]>]>
-    - define data <server.flag[sports_paintball_data].if_null[<map[]>].get[<[id]>].if_null[<map[round=0;red_wins=0;blue_wins=0]>]>
+    - define round_data <[extra].get[round_data]>
     - if <[reset].if_null[false]>:
         - define round 1
-        - define data <map[round=1;red_wins=0;blue_wins=0]>
+        - define round_data <map[round=1;red_wins=0;blue_wins=0]>
     - else:
-        - define round <[data].get[round].add[1]>
-        - define data <[data].with[round].as[<[round]>]>
-    - flag server sports_paintball_data:<server.flag[sports_paintball_data].if_null[<map[]>].with[<[id]>].as[<[data]>]>
+        - define round <[round_data].get[round].add[1]>
+        - define round_data <[round_data].with[round].as[<[round]>]>
+    - define extra <[extra].with[round_data].as[<[round_data]>]>
+    - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.value:<[extra]>
+    - flag <[all_players]> sports_paintball_out:!
+    - teleport <[teams].get[red]> <[extra].get[red_start]>
+    - teleport <[teams].get[blue]> <[extra].get[blue_start]>
     - foreach <[all_players]> as:player:
-        - flag <[player]> sports_paintball_out:!
-        - fakeitem glistening_melon_slice slot:1 players:<[player]>
-        - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
+        - fakeitem player:<[player]> glistening_melon_slice slot:1 players:<[all_players]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
     - if <[round]> > 6:
         - define round_text "Sudden Death!"
     - else:
         - define round_text "Round <[round]>/6"
-    - narrate targets:<[all_players]> format:formats_prefix "<[round_text]>"
-    - title targets:<[all_players]> "title:<&e><[round_text]>" fade_in:0 fade_out:0 stay:1s
+    - narrate targets:<[all_players]> format:formats_prefix <[round_text]>
+    - title targets:<[all_players]> title:<&e><[round_text]> fade_in:0 fade_out:0 stay:1s
     - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_PLING pitch:1 volume:30
 
 sports_paintball_idle_game:
@@ -90,12 +93,14 @@ sports_paintball_idle_game:
     - run sports_arena_set_status def.id:<[id]> def.status:waiting
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - fakeitem air slot:1 players:<[player]>
+        - inventory update
     - teleport <[teams].get[red].include[<[teams].get[blue]>]> <[extra].get[red_start]>
     - narrate targets:<[all_players]> format:formats_prefix "Not enough players. Waiting..."
     - title targets:<[all_players]> title:<&7>Waiting fade_in:0 fade_out:0 stay:3s
     - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_HAT pitch:1 volume:30
-    - flag server sports_paintball_data:<server.flag[sports_paintball_data].if_null[<map[]>].exclude[<[id]>]>
+    - define round_data <map[round=1;red_wins=0;blue_wins=0]>
+    - define extra <[extra].with[round_data].as[<[round_data]>]>
+    - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.value:<[extra]>
 
 sports_paintball_round_end:
     debug: false
@@ -107,24 +112,25 @@ sports_paintball_round_end:
     - define extra <[arena].get[extra_data]>
     - define teams <proc[sports_arena_teams].context[<[id]>]>
     - define all_players <[teams].get[red].include[<[teams].get[blue]>]>
-    - define data <server.flag[sports_paintball_data].if_null[<map[]>].get[<[id]>].if_null[<map[round=0;red_wins=0;blue_wins=0]>]>
+    - define round_data <[extra].get[round_data]>
     - define win_key <[winner]>_wins
-    - define data <[data].with[<[win_key]>].as[<[data].get[<[win_key]>].add[1]>]>
-    - flag server sports_paintball_data:<server.flag[sports_paintball_data].if_null[<map[]>].with[<[id]>].as[<[data]>]>
+    - define round_data <[round_data].with[<[win_key]>].as[<[round_data].get[<[win_key]>].add[1]>]>
+    - define extra <[extra].with[round_data].as[<[round_data]>]>
+    - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.value:<[extra]>
     - if <[winner]> == red:
         - title targets:<[all_players]> "title:<&c>Red team wins the round!" fade_in:0 fade_out:0 stay:2s
-        - narrate targets:<[all_players]> format:formats_prefix "<&c>Red team <&7>wins round <[data].get[round]>!"
+        - narrate targets:<[all_players]> format:formats_prefix "<&c>Red team <&7>wins round <[round_data].get[round]>!"
     - else:
         - title targets:<[all_players]> "title:<&9>Blue team wins the round!" fade_in:0 fade_out:0 stay:2s
-        - narrate targets:<[all_players]> format:formats_prefix "<&9>Blue team <&7>wins round <[data].get[round]>!"
+        - narrate targets:<[all_players]> format:formats_prefix "<&9>Blue team <&7>wins round <[round_data].get[round]>!"
     - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_PLING pitch:2 volume:30
     - playsound <[all_players]> sound:ENTITY_FIREWORK_ROCKET_TWINKLE_FAR pitch:1 volume:30
     - wait 3s
-    - if <[data].get[round]> >= 6:
-        - define red_wins <[data].get[red_wins]>
-        - define blue_wins <[data].get[blue_wins]>
+    - if <[round_data].get[round]> >= 6:
+        - define red_wins <[round_data].get[red_wins]>
+        - define blue_wins <[round_data].get[blue_wins]>
         - if <[red_wins]> == <[blue_wins]>:
-            - narrate targets:<[all_players]> format:formats_prefix "<&7> It's a tie! <&e> Sudden Death!"
+            - narrate targets:<[all_players]> format:formats_prefix "<&7>It's a tie! <&e>Sudden Death!"
             - title targets:<[all_players]> "title:<&e>Sudden Death!" fade_in:0 fade_out:0 stay:3s
             - wait 2s
             - run sports_paintball_restart_game def.id:<[id]>
@@ -138,7 +144,9 @@ sports_paintball_round_end:
         - wait 2s
         - foreach <[all_players]> as:player:
             - run sports_arena_leave def.id:<[id]> def.player:<[player]>
-        - flag server sports_paintball_data:<server.flag[sports_paintball_data].if_null[<map[]>].exclude[<[id]>]>
+        - define round_data <map[round=1;red_wins=0;blue_wins=0]>
+        - define extra <[extra].with[round_data].as[<[round_data]>]>
+        - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.value:<[extra]>
         - run sports_arena_set_status def.id:<[id]> def.status:waiting
     - else:
         - run sports_paintball_restart_game def.id:<[id]>
