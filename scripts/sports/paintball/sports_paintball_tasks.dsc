@@ -6,7 +6,7 @@ sports_paintball_gun_item:
     mechanisms:
         custom_model_data: 1
 
-sports_paintball_give_item:
+sports_paintball_update_paintball_guns:
     debug: false
     type: task
     definitions: player
@@ -14,7 +14,11 @@ sports_paintball_give_item:
     - define id <[player].flag[sports].get[id]>
     - define teams <proc[sports_arena_teams].context[id]>
     - define all <[teams].get[red].include[<[teams].get[blue]>]>
-    - fakeitem <item[sports_paintball_gun_item]> player:<[player]> players:<[all]>
+    - define in <[all].filter_tag[<[filter_value].has_flag[sports_paintball_out].not>]>
+    - define out <[all].exclude[<[in]>]>
+    - fakeitem <item[sports_paintball_gun_item]> slot:1 players:<[in]>
+    - foreach <[out]> as:out_player:
+        - inventory update player:<[out_player]>
     - adjust <[player]> item_slot:1
 
 sports_paintball_join:
@@ -23,11 +27,14 @@ sports_paintball_join:
     definitions: id|player|team
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
-    - if <[team]> == red:
-        - teleport <[player]> <[extra].get[red_start]>
-    - else if <[team]> == blue:
-        - teleport <[player]> <[extra].get[blue_start]>
-    - run sports_paintball_give_item def.player:<[player]>
+    - if <proc[sports_arena_get_status].context[<[id]>]> == idle:
+        - if <[team]> == red:
+            - teleport <[player]> <[extra].get[red_start]>
+        - else if <[team]> == blue:
+            - teleport <[player]> <[extra].get[blue_start]>
+        - run sports_paintball_update_paintball_guns def.player:<[player]>
+    - else:
+        - teleport <[player]> <[extra].get[out_location]>
     - define count <proc[sports_arena_player_count].context[<[id]>]>
     - if <[count]> == 2:
         - define teams <proc[sports_arena_teams].context[<[id]>]>
@@ -88,15 +95,15 @@ sports_paintball_restart_game:
     - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.new_value:<[extra]>
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - run sports_paintball_give_item def.player:<[player]>
+        - run sports_paintball_update_paintball_guns def.player:<[player]>
         - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
     - if <[round]> > 6:
         - define round_text "Sudden Death!"
     - else:
         - define round_text "Round <[round]>/6"
-    - narrate targets:<[all_players]> format:formats_prefix "<[round_text]>"
-    - title targets:<[all_players]> "title:<&e><[round_text]>" fade_in:0 fade_out:0 stay:1s
+    - narrate targets:<[all_players]> format:formats_prefix <[round_text]>
+    - title targets:<[all_players]> title:<&e><[round_text]> fade_in:0 fade_out:0 stay:1s
     - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_PLING pitch:1 volume:30
 
 sports_paintball_idle_game:

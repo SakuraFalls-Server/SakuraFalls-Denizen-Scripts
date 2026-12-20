@@ -17,7 +17,7 @@ sports_paintball_world:
         - shoot snowball origin:<player.eye_location> speed:2.5 shooter:<player> save:shot
         - flag <entry[shot].shot_entity> sports_paintball_shooter:<player>
         - playsound <player.location> sound:entity.snowball.throw volume:1.5 pitch:1
-        on player drops paintball_gun_item:
+        on player drops item:
         - if !<player.has_flag[sports]>:
             - stop
         - define id <player.flag[sports].get[id]>
