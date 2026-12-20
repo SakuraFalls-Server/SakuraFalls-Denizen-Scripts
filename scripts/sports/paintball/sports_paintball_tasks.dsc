@@ -1,4 +1,4 @@
-paintball_gun_item:
+sports_paintball_gun_item:
     type: item
     debug: false
     material: glistering_melon_slice
@@ -6,18 +6,28 @@ paintball_gun_item:
     mechanisms:
         custom_model_data: 1
 
+sports_paintball_give_item:
+    debug: false
+    type: task
+    definitions: player
+    script:
+    - define id <[player].flag[sports].get[id]>
+    - define teams <proc[sports_arena_teams].context[id]>
+    - define all <[teams].get[red].include[<[teams].get[blue]>]>
+    - fakeitem <item[sports_paintball_gun_item]> player:<[player]> players:<[all]>
+    - adjust <[player]> item_slot:1
+
 sports_paintball_join:
     debug: false
     type: task
     definitions: id|player|team
     script:
-    # define red start and blue start in extera data, make it so fake item cant be scrolled off of, or moved in inv
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - if <[team]> == red:
         - teleport <[player]> <[extra].get[red_start]>
     - else if <[team]> == blue:
         - teleport <[player]> <[extra].get[blue_start]>
-    - inventory set o:<item[paintball_gun_item]> slot:1 d:<[player].inventory>
+    - run sports_paintball_give_item def.player:<[player]>
     - define count <proc[sports_arena_player_count].context[<[id]>]>
     - if <[count]> == 2:
         - define teams <proc[sports_arena_teams].context[<[id]>]>
@@ -37,7 +47,7 @@ sports_paintball_leave:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - flag <[player]> sports_paintball_out:!
-    - inventory set o:air slot:1 d:<[player].inventory>
+    - inventory update
     - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
     - if <proc[sports_arena_get_status].context[<[id]>]> == normal:
@@ -78,7 +88,7 @@ sports_paintball_restart_game:
     - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.new_value:<[extra]>
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - inventory set o:<item[paintball_gun_item]> slot:1 d:<[player].inventory>
+        - run sports_paintball_give_item def.player:<[player]>
         - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
     - if <[round]> > 6:
