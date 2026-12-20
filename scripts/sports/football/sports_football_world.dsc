@@ -30,6 +30,7 @@ sports_football_world:
             - define kick <player.eye_location.direction.vector.with_y[0.25].mul[1.5]>
             - if !<player.is_on_ground>:
                 - define kick <player.eye_location.direction.vector.with_y[0.75].mul[1.5]>
+        - run ball_vector_add def.ball:<[ball]> def.vector:<[ball].flag[ball_velocity].with_y[0].mul[-0.75]>
         - run ball_vector_add def.ball:<[ball]> def.vector:<[kick]>
         - run sports_football_curve def.player:<player> def.ball:<[ball]> def.old_eye_location:<player.eye_location>
         ## out of bounds & ball collision
