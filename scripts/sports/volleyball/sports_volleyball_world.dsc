@@ -4,6 +4,8 @@ sports_volleyball_world:
     events:
         ## ball click
         on player damages entity bukkit_priority:low:
+        - if <context.cause> != entity_attack:
+            - stop
         - ratelimit <player> 10t
         - define ball <context.entity>
         - if !<[ball].has_flag[ball]>:
