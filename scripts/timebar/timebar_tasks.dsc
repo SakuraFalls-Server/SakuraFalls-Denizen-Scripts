@@ -44,11 +44,10 @@ timebar_sync_sun:
     type: task
     script:
     - define time <server.flag[timebar_time].if_null[<util.time_now>]>
-    - define hour <[time].hour>
-    - define minute <[time].minute>
-    - define second <[time].second>
-    # calculate as floor((hour - 6) * 1000 + minute * (1000 / 60) + second * (1000 / 60 / 60))
     - define thousanddivsixty <element[1000].div[60]>
-    - define total_ticks <[hour].sub[6].mul[1000].add[<[minute].mul[<[thousanddivsixty]>]>].add[<[second].mul[<[thousanddivsixty].div[60]>]>].round_down>
-    - foreach <server.worlds.filter_tag[<[filter_value].ends_with[nether].not.and[<[filter_value].ends_with[the_end].not>]>]> as:world:
-        - adjust <[world]> time:<[total_ticks]>
+    - define total_ticks <[time].hour.sub[6].mul[1000].add[<[time].minute.mul[<[thousanddivsixty]>]>].add[<[time].second.mul[<[thousanddivsixty].div[60]>]>].round_down.mod[24000]>
+    - if <[total_ticks]> < 0:
+        - define total_ticks <[total_ticks].add[24000]>
+    - foreach <server.worlds.filter_tag[<[filter_value].name.ends_with[nether].not.and[<[filter_value].name.ends_with[the_end].not>]>]> as:world:
+        - adjust <[world]> time:<[total_ticks].round_down.mod[24000]>
+
