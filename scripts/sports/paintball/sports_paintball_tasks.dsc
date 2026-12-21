@@ -23,11 +23,11 @@ sports_paintball_join:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - if <proc[sports_arena_get_status].context[<[id]>]> == waiting:
+        - run sports_paintball_give_gun def.player:<[player]>
         - if <[team]> == red:
             - teleport <[player]> <[extra].get[red_start]>
         - else if <[team]> == blue:
             - teleport <[player]> <[extra].get[blue_start]>
-        - run sports_paintball_give_gun def.player:<[player]>
     - else:
         - teleport <[player]> <[extra].get[out_location]>
     - define count <proc[sports_arena_player_count].context[<[id]>]>
