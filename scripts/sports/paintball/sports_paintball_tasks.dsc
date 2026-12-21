@@ -6,20 +6,23 @@ sports_paintball_gun_item:
     mechanisms:
         custom_model_data: 1
 
-sports_paintball_update_paintball_guns:
+sports_paintball_give_gun:
     debug: false
     type: task
     definitions: player
     script:
-    - define id <[player].flag[sports].get[id]>
-    - define teams <proc[sports_arena_teams].context[id]>
-    - define all <[teams].get[red].include[<[teams].get[blue]>]>
-    - define in <[all].filter_tag[<[filter_value].has_flag[sports_paintball_out].not>]>
-    - define out <[all].exclude[<[in]>]>
-    - fakeitem <item[sports_paintball_gun_item]> slot:1 players:<[in]>
-    - foreach <[out]> as:out_player:
-        - inventory update player:<[out_player]>
-    - adjust <[player]> item_slot:1
+    - flag <[player]> sports_paintball_first_slot:<[player].inventory.slot[1].if_null[<item[air]>]>
+    - adjust server save
+    - inventory set slot:1 origin:<item[sports_paintball_gun_item]> destination:<[player].inventory>
+
+sports_paintball_take_gun:
+    debug: false
+    type: task
+    definitions: player
+    script:
+    - inventory set slot:1 origin:<[player].flag[sports_paintball_first_slot]> destination:<[player].inventory>
+    - flag <[player]> sports_paintball_first_slot:!
+    - adjust server save
 
 sports_paintball_join:
     debug: false
@@ -27,12 +30,12 @@ sports_paintball_join:
     definitions: id|player|team
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
-    - if <proc[sports_arena_get_status].context[<[id]>]> == idle:
+    - if <proc[sports_arena_get_status].context[<[id]>]> == waiting:
         - if <[team]> == red:
             - teleport <[player]> <[extra].get[red_start]>
         - else if <[team]> == blue:
             - teleport <[player]> <[extra].get[blue_start]>
-        - run sports_paintball_update_paintball_guns def.player:<[player]>
+        - run sports_paintball_give_gun def.player:<[player]>
     - else:
         - teleport <[player]> <[extra].get[out_location]>
     - define count <proc[sports_arena_player_count].context[<[id]>]>
@@ -54,7 +57,7 @@ sports_paintball_leave:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - flag <[player]> sports_paintball_out:!
-    - inventory update
+    - run sports_paintball_take_gun def.player:<[player]>
     - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
     - if <proc[sports_arena_get_status].context[<[id]>]> == normal:
@@ -95,7 +98,7 @@ sports_paintball_restart_game:
     - run sports_arena_update_property def.id:<[id]> def.property:extra_data def.new_value:<[extra]>
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - run sports_paintball_update_paintball_guns def.player:<[player]>
+        - run sports_paintball_give_gun def.player:<[player]>
         - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
     - if <[round]> > 6:

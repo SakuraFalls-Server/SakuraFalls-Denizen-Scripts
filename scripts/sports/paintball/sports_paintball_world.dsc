@@ -67,7 +67,7 @@ sports_paintball_world:
             - stop
         - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
         - flag <[victim]> sports_paintball_out:true
-        - inventory update
+        - run sports_paintball_take_gun def.player:<[victim]>
         - teleport <[victim]> <[extra].get[out_location]>
         - actionbar "<&c>You were hit by <[shooter].name>!" targets:<[victim]>
         - actionbar "<&a>You hit <[victim].name>!" targets:<[shooter]>
