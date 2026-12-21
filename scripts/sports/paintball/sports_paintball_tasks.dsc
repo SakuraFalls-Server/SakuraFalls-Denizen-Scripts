@@ -3,18 +3,21 @@ sports_paintball_give_gun:
     type: task
     definitions: player
     script:
-    - flag <[player]> sports_paintball_first_slot:<[player].inventory.slot[1].if_null[<item[air]>]>
-    - adjust server save
+    - if !<[player].has_flag[sports_paintball_first_slot]>:
+        - flag <[player]> sports_paintball_first_slot:<[player].inventory.slot[1].if_null[<item[air]>]>
+        - adjust server save
     - inventory set slot:1 origin:<item[glistering_melon_slice]> destination:<[player].inventory>
+    - adjust <[player]> item_slot:1
 
 sports_paintball_take_gun:
     debug: false
     type: task
-    definitions: player
+    definitions: player|leave
     script:
-    - inventory set slot:1 origin:<[player].flag[sports_paintball_first_slot]> destination:<[player].inventory>
-    - flag <[player]> sports_paintball_first_slot:!
-    - adjust server save
+    - inventory set slot:1 origin:<[player].flag[sports_paintball_first_slot]> destination:<[player].inventory> if:<[player].has_flag[sports_paintball_first_slot]>
+    - if !<[leave]>:
+        - flag <[player]> sports_paintball_first_slot:!
+        - adjust server save
 
 sports_paintball_join:
     debug: false
@@ -23,13 +26,12 @@ sports_paintball_join:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - if <proc[sports_arena_get_status].context[<[id]>]> == waiting:
-        - run sports_paintball_give_gun def.player:<[player]>
         - if <[team]> == red:
-            - teleport <[player]> <[extra].get[red_start]> entity_options:retain_open_inventory
+            - teleport <[player]> <[extra].get[red_start]>
         - else if <[team]> == blue:
-            - teleport <[player]> <[extra].get[blue_start]> entity_options:retain_open_inventory
+            - teleport <[player]> <[extra].get[blue_start]>
     - else:
-        - teleport <[player]> <[extra].get[out_location]> entity_options:retain_open_inventory
+        - teleport <[player]> <[extra].get[out_location]>
     - define count <proc[sports_arena_player_count].context[<[id]>]>
     - if <[count]> == 2:
         - define teams <proc[sports_arena_teams].context[<[id]>]>
@@ -49,8 +51,8 @@ sports_paintball_leave:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - flag <[player]> sports_paintball_out:!
-    - run sports_paintball_take_gun def.player:<[player]>
-    - teleport <[player]> <[extra].get[exit]> entity_options:retain_open_inventory
+    - run sports_paintball_take_gun def.player:<[player]> def.leave:true
+    - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
     - if <proc[sports_arena_get_status].context[<[id]>]> == normal:
         - if <proc[sports_arena_player_count].context[<[id]>]> <= 1:
@@ -63,10 +65,10 @@ sports_paintball_redistribute:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - if <[to]> == red:
-        - teleport <[player]> <[extra].get[red_start]> entity_options:retain_open_inventory
+        - teleport <[player]> <[extra].get[red_start]>
         - narrate targets:<[player]> format:formats_prefix "You were automatically moved to the red team because the blue team had too many players." color:yellow
     - else if <[to]> == blue:
-        - teleport <[player]> <[extra].get[blue_start]> entity_options:retain_open_inventory
+        - teleport <[player]> <[extra].get[blue_start]>
         - narrate targets:<[player]> format:formats_prefix "You were automatically moved to the blue team because the red team had too many players." color:yellow
 
 sports_paintball_restart_game:
@@ -91,7 +93,7 @@ sports_paintball_restart_game:
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
         - run sports_paintball_give_gun def.player:<[player]>
-        - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]> entity_options:retain_open_inventory
+        - teleport <[player]> <[extra].get[<[player].flag[sports].get[team]>_start]>
     - run sports_arena_set_status def.id:<[id]> def.status:normal
     - if <[round]> > 6:
         - define round_text "Sudden Death!"
@@ -112,8 +114,7 @@ sports_paintball_idle_game:
     - run sports_arena_set_status def.id:<[id]> def.status:waiting
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - inventory set o:air slot:1 d:<[player].inventory>
-    - teleport <[teams].get[red].include[<[teams].get[blue]>]> <[extra].get[red_start]> entity_options:retain_open_inventory
+    - teleport <[teams].get[red].include[<[teams].get[blue]>]> <[extra].get[red_start]>
     - narrate targets:<[all_players]> format:formats_prefix "Not enough players. Waiting..."
     - title targets:<[all_players]> title:<&7>Waiting fade_in:0 fade_out:0 stay:3s
     - playsound <[all_players]> sound:BLOCK_NOTE_BLOCK_HAT pitch:1 volume:30
