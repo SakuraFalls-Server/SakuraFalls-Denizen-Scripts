@@ -1,11 +1,3 @@
-sports_paintball_gun_item:
-    type: item
-    debug: false
-    material: glistering_melon_slice
-    display name: <&f>Paintball Gun
-    mechanisms:
-        custom_model_data: 1
-
 sports_paintball_give_gun:
     debug: false
     type: task
@@ -13,7 +5,7 @@ sports_paintball_give_gun:
     script:
     - flag <[player]> sports_paintball_first_slot:<[player].inventory.slot[1].if_null[<item[air]>]>
     - adjust server save
-    - inventory set slot:1 origin:<item[sports_paintball_gun_item]> destination:<[player].inventory>
+    - inventory set slot:1 origin:<item[glistering_melon_slice]> destination:<[player].inventory>
 
 sports_paintball_take_gun:
     debug: false
