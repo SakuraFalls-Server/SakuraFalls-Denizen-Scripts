@@ -6,7 +6,7 @@ sports_paintball_give_gun:
     - if !<[player].has_flag[sports_paintball_first_slot]>:
         - flag <[player]> sports_paintball_first_slot:<[player].inventory.slot[1].if_null[<item[air]>]>
         - adjust server save
-    - inventory set slot:1 origin:<item[glistering_melon_slice]> destination:<[player].inventory>
+    - inventory set slot:1 origin:<item[iron_horse_armor[display=<&b>Paintball Gun]]> destination:<[player].inventory>
     - adjust <[player]> item_slot:1
 
 sports_paintball_take_gun:
@@ -114,6 +114,7 @@ sports_paintball_idle_game:
     - run sports_arena_set_status def.id:<[id]> def.status:waiting
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
+        - run sports_paintball_take_gun def.player:<[player]> def.leave:false
     - teleport <[teams].get[red].include[<[teams].get[blue]>]> <[extra].get[red_start]>
     - narrate targets:<[all_players]> format:formats_prefix "Not enough players. Waiting..."
     - title targets:<[all_players]> title:<&7>Waiting fade_in:0 fade_out:0 stay:3s

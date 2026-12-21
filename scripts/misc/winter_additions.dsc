@@ -84,12 +84,16 @@ winter_snowball:
             - inventory update
             - narrate "<&8>[<&c><&l>!<&8>] <&7>You dropped your snowball!"
         on snowball launched:
+        - if <context.shooter.if_null[null]> == null:
+            - stop
         - if !<context.shooter.item_in_hand.has_flag[snowball_grab].if_null[false]>:
             - stop
         - define snowball <context.projectile>
         - flag <[snowball]> snowball_grab:true
         on snowball hits:
         - define snowball <context.projectile>
+        - if <context.shooter.if_null[null]> == null:
+            - stop
         - if !<[snowball].has_flag[snowball_grab]>:
             - stop
         - if <context.hit_entity.is_npc.if_null[false]>:
