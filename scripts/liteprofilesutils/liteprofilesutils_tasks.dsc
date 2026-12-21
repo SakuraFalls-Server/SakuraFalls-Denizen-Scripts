@@ -15,7 +15,7 @@ liteprofilesutils_get_roles:
     type: procedure
     definitions: player
     script:
-    - determine <placeholder[luckperms_prefix_element_highest_on_track_roles].player[<[player]>].if_null[<&f>].parse_color><&f>
+    - determine <placeholder[luckperms_<[player].name>_highest_prefix_on_track_roles].if_null[<&f>].parse_color><&f>
 
 liteprofilesutils_get_profile_limit:
     debug: false
@@ -135,7 +135,7 @@ liteprofilesutils_list_other:
     - foreach <list[<[masteruuid]>].include[<[slaveuuids]>]> as:uuid:
         - define account <player[<[uuid]>]>
         - define charname <proc[character_get_name].context[<[account]>].if_null[Unnamed Character]>
-        - define prefix <proc[chat_roles_group].context[<[account]>]>
+        - define prefix <proc[liteprofilesutils_get_roles].context[<[target]>]>
         - if <[uuid]> == <[masteruuid]>:
             - define role <&6>Master
         - else:
