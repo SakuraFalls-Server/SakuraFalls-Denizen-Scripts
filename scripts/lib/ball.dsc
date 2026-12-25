@@ -19,6 +19,7 @@ ball_create:
     - define ball_collision <entry[ball_collision].spawned_entity>
     - define size <[ball_collision].bounding_box.get[1].sub[<[ball_collision].location>].x.abs.add[0.01]>
     - spawn zombie[silent=true;has_ai=false;gravity=false;visible=false] <[location].with_pitch[0].with_yaw[0].below[<[size].add[1]>]> save:ball_display
+    - wait 1t
     - define ball_display <entry[ball_display].spawned_entity>
     - if <[ball_display].is_baby>:
         - age <[ball_display]> adult lock

@@ -1,29 +1,44 @@
-sports_paintball_give_gun:
+sports_paintball_save_first_slot:
     debug: false
     type: task
     definitions: player
     script:
     - if !<[player].has_flag[sports_paintball_first_slot]>:
         - flag <[player]> sports_paintball_first_slot:<[player].inventory.slot[1].if_null[<item[air]>]>
+        - flag <[player]> sports_paintball_first_slot_restore:<[player].inventory.slot[1].if_null[<item[air]>]>
         - adjust server save
+        - adjust <[player]> item_slot:1
+
+sports_paintball_load_first_slot:
+    debug: false
+    type: task
+    definitions: player
+    script:
+    - if <[player].has_flag[sports_paintball_first_slot]>:
+        - inventory set slot:1 origin:<[player].flag[sports_paintball_first_slot]> destination:<[player].inventory>
+        - flag <[player]> sports_paintball_first_slot:!
+        - adjust server save
+
+sports_paintball_give_gun:
+    debug: false
+    type: task
+    definitions: player
+    script:
     - inventory set slot:1 origin:<item[iron_horse_armor[display=<&b>Paintball Gun]]> destination:<[player].inventory>
-    - adjust <[player]> item_slot:1
 
 sports_paintball_take_gun:
     debug: false
     type: task
-    definitions: player|leave
+    definitions: player
     script:
-    - inventory set slot:1 origin:<[player].flag[sports_paintball_first_slot]> destination:<[player].inventory> if:<[player].has_flag[sports_paintball_first_slot]>
-    - if !<[leave]>:
-        - flag <[player]> sports_paintball_first_slot:!
-        - adjust server save
+    - inventory set slot:1 origin:air destination:<[player].inventory>
 
 sports_paintball_join:
     debug: false
     type: task
     definitions: id|player|team
     script:
+    - run sports_paintball_save_first_slot def.player:<[player]>
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - if <proc[sports_arena_get_status].context[<[id]>]> == waiting:
         - if <[team]> == red:
@@ -51,9 +66,10 @@ sports_paintball_leave:
     script:
     - define extra <proc[sports_arena].context[<[id]>].get[extra_data]>
     - flag <[player]> sports_paintball_out:!
-    - run sports_paintball_take_gun def.player:<[player]> def.leave:true
+    - run sports_paintball_take_gun def.player:<[player]>
     - teleport <[player]> <[extra].get[exit]>
     - glow <[player]> reset
+    - run sports_paintball_load_first_slot def.player:<[player]>
     - if <proc[sports_arena_get_status].context[<[id]>]> == normal:
         - if <proc[sports_arena_player_count].context[<[id]>]> <= 1:
             - run sports_paintball_idle_game def.id:<[id]>
@@ -114,7 +130,7 @@ sports_paintball_idle_game:
     - run sports_arena_set_status def.id:<[id]> def.status:waiting
     - foreach <[all_players]> as:player:
         - flag <[player]> sports_paintball_out:!
-        - run sports_paintball_take_gun def.player:<[player]> def.leave:false
+        - run sports_paintball_take_gun def.player:<[player]>
     - teleport <[teams].get[red].include[<[teams].get[blue]>]> <[extra].get[red_start]>
     - narrate targets:<[all_players]> format:formats_prefix "Not enough players. Waiting..."
     - title targets:<[all_players]> title:<&7>Waiting fade_in:0 fade_out:0 stay:3s

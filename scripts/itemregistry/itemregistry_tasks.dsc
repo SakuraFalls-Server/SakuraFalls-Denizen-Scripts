@@ -129,6 +129,8 @@ itemregistry_revoke_license:
             - chunkload <[inventory].location.chunk> duration:10s
             - wait 1t
             - define inventory <[inventory].location.inventory>
+        - if <[inventory].location.if_null[null]> == null:
+            - stop
     - if <[inventory].contains_item[<[item]>]>:
         - take item:<[item]> from:<[inventory]>
 
@@ -137,7 +139,8 @@ itemregistry_resync:
     type: task
     speed: 1
     script:
-    - if <server.has_flag[itemregistry_resync]>:
+    - if <server.has_flag[itemregistry_resync]> || <server.has_flag[itemregistry_clean]>:
+        - narrate "<&c>No resync allowed while resync or cleaning already."
         - stop
     - flag server itemregistry_resync:true
     - define message "<&6>[<&2>Item Registry<&6>] <&e>Resynchronizing Item Registry. <tern[<player.if_null[null].equals[null].not>].pass[(started by <player.name>)].fail[<empty>]>"
@@ -145,12 +148,18 @@ itemregistry_resync:
     - debug log <[message]>
     - foreach <server.flag[itemregistry].if_null[<map[]>]> key:uuid as:data:
         - define item <[data].get[item]>
-        - define inventory <[data].get[inventory]>
+        - define inventory <[data].get[inventory].if_null[null]>
         - if <[inventory].inventory_type> != player:
             - if <[inventory].location.if_null[null]> != null:
                 - chunkload <[inventory].location.chunk> duration:10s
                 - wait 1t
                 - define inventory <[inventory].location.inventory>
+            - if <[inventory].location.if_null[null]> == null:
+                - ~run itemregistry_revoke_license def.uuid:<[uuid]>
+                - define message "<&6>[<&2>Item Registry<&6>] <&e>Inventory null, likely broken container (uuid <[uuid]>). Revoking license."
+                - announce to_ops <[message]>
+                - debug log <[message]>
+                - wait 1t
         - if !<[inventory].contains_item[<[item]>]>:
             - wait 1t
             - if !<[inventory].contains_item[<[item]>]>:
@@ -168,6 +177,37 @@ itemregistry_resync:
                     - debug log <[message]>
     - flag server itemregistry_resync:!
     - define message "<&6>[<&2>Item Registry<&6>] <&e>Completed resync."
+    - announce to_ops <[message]>
+    - debug log <[message]>
+
+itemregistry_clean:
+    debug: false
+    type: task
+    speed: 1
+    script:
+    - if <server.has_flag[itemregistry_resync]> || <server.has_flag[itemregistry_clean]>:
+        - narrate "<&c>No clean allowed while resync or cleaning already."
+        - stop
+    - flag server itemregistry_clean:true
+    - define message "<&6>[<&2>Item Registry<&6>] <&e>Cleaning Item Registry. <tern[<player.if_null[null].equals[null].not>].pass[(started by <player.name>)].fail[<empty>]>"
+    - announce to_ops <[message]>
+    - debug log <[message]>
+    - foreach <server.flag[itemregistry].if_null[<map[]>]> key:uuid as:data:
+        - define item <[data].get[item]>
+        - define inventory <[data].get[inventory].if_null[null]>
+        - if <[inventory].inventory_type> != player:
+            - if <[inventory].location.if_null[null]> != null:
+                - chunkload <[inventory].location.chunk> duration:10s
+                - wait 1t
+                - define inventory <[inventory].location.inventory>
+            - if <[inventory].location.if_null[null]> == null:
+                - ~run itemregistry_revoke_license def.uuid:<[uuid]>
+                - define message "<&6>[<&2>Item Registry<&6>] <&e>Inventory null, likely broken container (uuid <[uuid]>). Revoking license."
+                - announce to_ops <[message]>
+                - debug log <[message]>
+                - wait 1t
+    - flag server itemregistry_clean:!
+    - define message "<&6>[<&2>Item Registry<&6>] <&e>Completed clean."
     - announce to_ops <[message]>
     - debug log <[message]>
 
@@ -209,7 +249,7 @@ itemregistry_menu:
         - define item_button <[data].get[item]>
         - define inventory <[data].get[inventory]>
         - define player_maybe <player[<[inventory].escaped.substring[28,63].if_null[null]>].if_null[null]>
-        - define location <tern[<[inventory].inventory_type.equals[PLAYER]>].pass[Held by <[player_maybe].name>].fail[At <[inventory].location.simple>]>
+        - define location <tern[<[inventory].inventory_type.equals[PLAYER]>].pass[Held by <[player_maybe].name>].fail[At <[inventory].location.simple.if_null[unknown]>]>
         - define lore <list[<&6>License ID: <&f><[data].get[uuid]>|<&6>Item: <&f><[data].get[item].material.name>,<[data].get[item].custom_model_data>|<&6>Location: <&f><[location]>]>
         - define is_nuked <[inventory].contains_item[<[data].get[item]>].not>
         - if <[is_nuked]>:
